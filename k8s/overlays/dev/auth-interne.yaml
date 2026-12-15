@@ -1,0 +1,20 @@
+# Les jetons portent iss = http://auth.collector.local/realms/collector (contrat C2).
+# Le Service Annonces doit lire les clés de Keycloak sous ce même nom, depuis l'intérieur du cluster.
+# Ce Service a une IP fixe, prise dans la plage statique de Kubernetes (début de 10.96.0.0/12,
+# jamais attribuée automatiquement), pour que les Pods d'Annonces puissent l'épingler (annonces-auth.yaml).
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-collector-local
+  namespace: collector-security
+  labels:
+    app.kubernetes.io/name: keycloak
+    app.kubernetes.io/part-of: collector
+spec:
+  clusterIP: 10.96.0.80
+  selector:
+    app.kubernetes.io/name: keycloak
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

@@ -8,7 +8,7 @@ Durée : environ 20 min, uniquement dans la console web (pas d'export « as code
 ## 1. Créer le tenant
 
 1. Créer un compte sur auth0.com (offre **Free**, pas de carte bancaire).
-2. Créer un tenant, **région EU** (données hébergées dans l'UE, argument RGPD), environnement *Development*.
+2. Créer un tenant, **région EU** (données hébergées dans l'UE, argument RGPD), environnement *Development*. Attention : à l'inscription, Auth0 crée le tenant **aux États-Unis par défaut** ; il faut cocher **« I need advanced settings »** pour choisir la région, qui ne se change plus ensuite.
 3. Noter le domaine (`xxx.eu.auth0.com`) → `AUTH0_DOMAIN`.
 
 ## 2. Déclarer l'API (ressource protégée)
@@ -22,10 +22,14 @@ Durée : environ 20 min, uniquement dans la console web (pas d'export « as code
 
 *Applications → Applications → Create Application*
 - Name : `collector-web` · Type : **Native** (client public, PKCE, sans secret)
-- *Settings → Allowed Callback URLs* : `http://localhost:3000/callback`
-- *Advanced Settings → Grant Types* : cocher **Password** (uniquement pour la démo en terminal, comme `directAccessGrantsEnabled` côté Keycloak).
-- Noter le *Client ID* → `AUTH0_CLIENT_ID`.
-- *Settings (tenant) → General → API Authorization Settings → Default Directory* : `Username-Password-Authentication` (obligatoire pour le flux Password).
+- Onglet **URLs** (et non *Settings*) → *Allowed Callback URLs* : `http://localhost:3000/callback`
+- Onglet *Settings*, tout en bas → *Advanced Settings* → onglet *Grant Types* : cocher **Password** (uniquement pour la démo en terminal, comme `directAccessGrantsEnabled` côté Keycloak). Auth0 affiche un avertissement : « Password … with public applications is not recommended » — c'est voulu pour la démo, à désactiver en production.
+- Noter le *Client ID* (sous le nom de l'application) → `AUTH0_CLIENT_ID`.
+- Menu *Settings* du tenant (en bas du menu de gauche) → onglet *General* → *API Authorization Settings* → *Default Directory* : choisir `Username-Password-Authentication` (obligatoire pour le flux Password).
+
+> Il n'y a pas de bouton d'enregistrement fixe : après une modification, une barre **« You have unsaved changes » → Save** apparaît en bas de la page.
+> La création de l'API ajoute automatiquement une application « collector-api (Test Application) » de type machine-to-machine : la laisser.
+> Un nouveau compte a 22 jours d'essai des fonctions payantes ; la démo doit fonctionner avec l'offre gratuite seule.
 
 ## 4. Rôles et utilisateurs
 

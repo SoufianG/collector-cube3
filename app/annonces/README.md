@@ -1,7 +1,7 @@
 # Service Annonces
 
 Service de démo de Collector.shop (contrat **C1**, `docs/INTERFACES.md`). Propriétaire : **P2**.
-Node.js 24 + Fastify, vérification des jetons OIDC avec `jose` (décision D-008).
+Node.js 24 + Fastify, vérification des jetons OIDC avec `jose` (décision D-009).
 
 ## API
 
@@ -23,6 +23,10 @@ Corps d'un `POST` :
 (même déguisé : « jean [at] gmail [dot] com ») ou un numéro de téléphone français est refusée en `422`,
 car les échanges hors plateforme sont interdits. Les champs non prévus (ex. `seller`) sont ignorés :
 le vendeur est toujours celui du jeton.
+
+> **Architecture cible (D-008) :** cette règle appartient au composant **Contrôle des annonces** du **Service Confiance**,
+> qui reçoit l’événement `AnnonceSoumise` et répond par `AnnonceValidée` ou `AnnonceRefusée`. Le service de démo
+> l’embarque en appel synchrone pour rester autonome ; le module `src/rules.js` est isolé pour pouvoir être déplacé tel quel.
 
 ## Configuration
 

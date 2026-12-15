@@ -35,6 +35,8 @@ Les 7 étapes du contrat C4, identiques dans GitHub Actions et GitLab CI. Toutes
 
 **Les tests de sécurité (étapes 3, 5 et 7)** sont ceux que P4 rattache à la politique de sécurité (contrat C4).
 
+> **Note d’architecture (D-008).** Dans la cible, la règle « pas de coordonnées personnelles » appartient au composant **Contrôle des annonces** (Service Confiance), déclenché par l’événement `AnnonceSoumise`. Le service de démo l’embarque en synchrone : c’est le même code, testé de la même façon.
+
 ## 3. Les tests prévus pour la cible Collector (hors démo)
 
 Ils ne tournent pas dans le pipeline de pull request, parce qu'ils sont trop lents ou ont besoin d'un environnement complet. Ils font partie de la stratégie de test de Collector.

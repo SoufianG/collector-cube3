@@ -54,7 +54,19 @@
 - **Raison :** tout le groupe travaille déjà avec Claude ; les artefacts sont partageables par lien, modifiables par chacun et exportables.
 - **Responsable :** tous.
 
-## D-008 — Service Annonces : Node.js + Fastify
+## D-008 — Regroupement des composants logiques en services physiques
+- **Statut :** PROPOSÉE (PR `p3/composants`, à valider par les 4 membres)
+- **Décision :** les composants métier logiques de `docs/CONVENTIONS.md` § 1.1 sont regroupés en **8 services physiques** (§ 1.2), chacun avec sa propre base de données : Service Annonces (Annonces + Catalogue), Service Confiance (Contrôle des annonces + Détection de fraude), Service Comptes (Profils + Avis), Service Ciblage (Recommandations + Publicité), Service Commandes, Service Paiement, Service Messagerie, Service Notifications. Les composants d'un même service restent des modules séparés dans le code. La même PR ajoute le composant **Profils**, sépare l'**Application back-office** de l'Application web, étend le **Contrôle des annonces** aux coordonnées personnelles (F8) et fixe la liste des **événements métier** (§ 1.3).
+- **Raison :**
+  - la grille note explicitement le « regroupement des composants métiers logiques au sein de services physiques » ;
+  - une équipe de 3 à 4 développeurs (contexte Collector) ne peut pas exploiter 14 services : chaque service ajoute un déploiement, une base, une supervision et une surface d'attaque ;
+  - les regroupements suivent les données et les événements partagés ; les isolements sont justifiés (Paiement : périmètre PCI-DSS minimal ; Messagerie : charge temps réel ; Notifications : pics d'envoi) ;
+  - lisibilité : un composant par boîte donnait environ 27 boîtes sur le schéma d'architecture physique, au-delà des 20 fixées par `CONVENTIONS.md` § 2.
+- **Alternatives écartées :** un service par composant (14 services, coût d'exploitation trop élevé pour l'équipe) ; un monolithe unique (contredit D-005 et l'exigence d'évolutivité).
+- **Impacts sur les autres parties :** P1, cartographie des compétences et métiers inchangée ; P2, aucun (le Service Annonces du contrat C1 garde son nom) ; P3, schéma d'architecture physique construit sur ces 8 services ; P4, la politique de sécurité peut s'appuyer sur l'isolement du Service Paiement (PCI-DSS) et de l'Application back-office (MFA), et sur les événements de la Détection de fraude.
+- **Responsable :** P3 (Clément).
+
+## D-009 — Service Annonces : Node.js + Fastify
 - **Statut :** PROPOSÉE (15/12, P2) — à valider par le groupe dans la PR
 - **Décision :** le Service Annonces (contrat C1) est écrit en **Node.js 24 (LTS) avec Fastify** ; vérification des jetons OIDC avec la bibliothèque `jose` ; tests avec le lanceur intégré `node:test` ; image **distroless** non root (UID 65532).
 - **Raison :** service léger et rapide à tester ; image petite, ce qui raccourcit `build`, `scan-image` et les déploiements de P3 ; validation des entrées par schéma JSON intégrée à Fastify ; `jose` découvre les clés publiques (JWKS) à partir de `OIDC_ISSUER_URL` seul, ce qui permet de passer de Keycloak à Auth0 sans toucher au code (C2). Image distroless : ni shell ni gestionnaire de paquets, donc moins de CVE et de surface d'attaque.

@@ -68,13 +68,13 @@ Matrice **probabilité × impact** (1 à 4), risque = P × I ; au-dessus de 8, t
 |---|---|---|---|---|---|
 | R1 | Prise de contrôle d'un compte vendeur (mot de passe réutilisé) → fausses annonces, détournement de ventes | 3 | 4 | **12** | MFA obligatoire pour vendeurs et admins, brute force, détection de mots de passe compromis, alerte sur connexion inhabituelle |
 | R2 | Fuite de données personnelles (injection, contrôle d'accès cassé) | 2 | 4 | **8** | SAST + DAST, contrôle du rôle **et** du propriétaire dans chaque service, chiffrement, journalisation des accès |
-| R3 | Contournement du paiement via le chat (échange d'e-mail ou téléphone, F8) | 3 | 3 | **9** | Filtrage des coordonnées dans le Service Messagerie, modération, signalements, Service Détection de fraude |
+| R3 | Contournement du paiement via le chat (échange d'e-mail ou téléphone, F8) | 3 | 3 | **9** | Filtrage des coordonnées dans le Service Messagerie, modération, signalements, Service Confiance (module Détection de fraude) |
 | R4 | Dépendance open source vulnérable ou piégée (chaîne d'approvisionnement) | 3 | 3 | **9** | SCA + scan d'image bloquants, SBOM, versions épinglées, Dependabot / Renovate, signature des images |
 | R5 | Secret (clé de paiement, mot de passe de base) publié dans Git | 2 | 4 | **8** | Détection de secrets (pre-commit + pipeline), gestionnaire de secrets, rotation immédiate |
 | R6 | Rançongiciel via hameçonnage sur un poste → Office 365 et SharePoint chiffrés | 2 | 3 | 6 | EDR, MFA, sensibilisation, sauvegarde O365 tierce, postes sans droits admin |
 | R7 | Défiguration ou piratage du site WordPress (extension vulnérable) | 3 | 2 | 6 | Mises à jour automatiques, extensions réduites au minimum, MFA admin, sauvegarde de l'hébergeur |
 | R8 | Indisponibilité (panne, pic de trafic, déni de service) | 2 | 3 | 6 | Réplicas + autoscaling (P3), limitation de débit à l'API Gateway, protection anti-DDoS de l'hébergeur |
-| R9 | Fraude au prix (articles à prix aberrant, blanchiment) | 3 | 3 | **9** | Événement « PrixModifié » → Service Détection de fraude (F12, F13), contrôle des annonces (F11) |
+| R9 | Fraude au prix (articles à prix aberrant, blanchiment) | 3 | 3 | **9** | Événement « PrixModifié » → Service Confiance (module Détection de fraude) (F12, F13), contrôle des annonces (F11) |
 
 Le registre des risques est revu à chaque revue mensuelle (§ 12) ; un risque résiduel n'est accepté que par la direction, par écrit.
 

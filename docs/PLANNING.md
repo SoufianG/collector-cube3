@@ -31,7 +31,7 @@ Ensuite, travail en parallèle (chacun avec son agent).
 |---|---|---|---|---|---|---|
 | P1 Processus et qualité (Soufian) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | P2 CI/CD et tests (Ethan) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| P3 Architecture et orchestration (Clément) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P3 Architecture et orchestration (Clément) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | Liste des composants : PR `p3/composants` (D-008) |
 | P4 Sécurité (Aurore) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 
 ## Dépendances à surveiller

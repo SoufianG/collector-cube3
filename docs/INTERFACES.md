@@ -14,6 +14,7 @@
 | Santé | `GET /health` → `200 {"status":"ok"}` (sondes liveness et readiness) |
 | API publique | `GET /api/annonces` → liste JSON (sans authentification, catalogue public, F5) |
 | API protégée | `POST /api/annonces` → nécessite un JWT avec le rôle `vendeur` |
+| Corps du `POST` | JSON, identifiants en anglais : `title` (obligatoire, 3 à 120 car.), `price` (obligatoire, > 0), `description`, `shippingCost`, `category` (facultatifs). Champs inconnus ignorés ; le vendeur est celui du jeton. Ex. : `{"title":"Figurine Boba Fett 1979","price":250}` → `201` |
 | API admin | `DELETE /api/annonces/{id}` → nécessite le rôle `admin` |
 | Config par variables d'environnement | `OIDC_ISSUER_URL`, `OIDC_AUDIENCE`, `PORT` |
 

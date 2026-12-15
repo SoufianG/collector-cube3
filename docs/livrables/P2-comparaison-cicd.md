@@ -8,7 +8,7 @@
 
 - **Même code** : le dépôt GitHub est poussé automatiquement vers GitLab.com par `mirror-gitlab.yml`, donc les deux outils construisent exactement le même commit.
 - **Mêmes étapes, mêmes noms, même ordre** (contrat C4) : `lint` → `test-unit` → `sast` (+ `dependency-scan`) → `build` → `scan-image` → `test-integration` → `deploy-dev`.
-- **Mêmes outils dans les étapes** (ESLint, `node:test`, Semgrep, npm audit, Trivy) et mêmes versions épinglées. Ce qui diffère, c'est donc **la plateforme**, pas l'outillage : c'est elle qu'on compare.
+- **Mêmes outils dans les étapes** (ESLint, `node:test`, Semgrep, npm audit, Gitleaks, Trivy, cosign, Keycloak, OWASP ZAP) et mêmes versions épinglées. L'étape `test-integration` exécute **le même script** (`app/annonces/test/integration/run.sh`) dans les deux outils. Ce qui diffère, c'est donc **la plateforme**, pas l'outillage : c'est elle qu'on compare.
 - Les différences observées viennent de la pratique (montage des deux pipelines), pas seulement de la documentation.
 
 ## 2. Les deux outils en une phrase
@@ -27,6 +27,9 @@
 | **Passage d'artefacts entre jobs** | Explicite : `upload-artifact` puis `download-artifact` dans chaque job consommateur. | Implicite : les artefacts des jobs précédents (`needs`) sont téléchargés automatiquement. | GitLab |
 | **Rapports de tests** | Pas d'affichage natif des rapports JUnit : on écrit un résumé (`$GITHUB_STEP_SUMMARY`) ou on ajoute une action tierce. | Onglet **Tests** natif (`artifacts:reports:junit`) dans le pipeline et la merge request ; **couverture** extraite par une regex et affichée dans la MR. | GitLab |
 | **Rapports de sécurité** | Format **SARIF** standard envoyé dans l'onglet **Security → Code scanning** (Semgrep et Trivy). Gratuit sur un dépôt public ; payant (GitHub Code Security) sur un dépôt privé. | Rapports au format GitLab (`reports:sast`) ; les analyseurs tournent dans toutes les offres, mais la consolidation (rapport de vulnérabilités, widget de MR, politiques de sécurité) est réservée à l'offre **Ultimate**. Modèles prêts à l'emploi (`Jobs/SAST.gitlab-ci.yml`, Container Scanning). | Égalité : les deux font payer la vue consolidée pour un projet privé |
+| **Signature des images** (exigée par la politique P4) | cosign « keyless » avec le jeton OIDC du job (`permissions: id-token: write`), action officielle `sigstore/cosign-installer`. | cosign « keyless » avec un jeton OIDC déclaré dans le job (`id_tokens: SIGSTORE_ID_TOKEN`), binaire téléchargé. | Égalité : les deux fournissent une identité OIDC de job, aucune clé privée à gérer |
+| **SBOM** | Fichier CycloneDX en artefact, sans affichage. | Rapport `artifacts:reports:cyclonedx` reconnu (liste des dépendances exploitée dans l'offre Ultimate). | GitLab (intégration native) |
+| **Conteneurs annexes pour les tests** (Keycloak, ZAP) | `docker run` direct sur la VM, montages de fichiers possibles. | Docker-in-Docker : pas de montage de fichiers du job, il a fallu passer par `docker cp` et des volumes nommés. Le script commun a été écrit pour ce cas le plus contraint. | GitHub |
 | **Registre d'images** | GitHub Container Registry (`ghcr.io`), poussé avec le `GITHUB_TOKEN` du job (permission `packages: write`), sans secret à créer. | Registre de conteneurs **intégré au projet**, variables `CI_REGISTRY_*` fournies automatiquement. | Égalité (les deux sans secret à gérer) |
 | **Gestion des secrets** | Secrets chiffrés au niveau dépôt, organisation ou **environnement** ; masqués dans les journaux ; `permissions:` du `GITHUB_TOKEN` réglables par job (moindre privilège). Approbation manuelle d'un environnement : gratuite sur dépôt public, payante sur dépôt privé. | Variables CI/CD **protégées** (seulement sur branches protégées), **masquées**, cachées, limitées à un environnement. Jeton de job `CI_JOB_TOKEN` à portée restreinte. | GitLab (variables protégées par branche, natif et gratuit) |
 | **Réutilisation et écosystème** | **Marketplace** très riche (des milliers d'actions). Contrepartie : risque de chaîne d'approvisionnement (ex. compromission de `tj-actions/changed-files` en mars 2025) : il faut épingler les versions, idéalement par SHA. | Moins d'éléments prêts à l'emploi, mais des **modèles officiels** maintenus par GitLab (SAST, DAST, Container Scanning…) et le catalogue CI/CD. | GitHub (richesse) ; GitLab (moins de dépendances tierces) |
@@ -40,9 +43,9 @@
 
 | Mesure | GitHub Actions | GitLab CI |
 |---|---|---|
-| Durée totale du pipeline vert | 3 min 50 s (run du 15/12) | _à mesurer_ |
+| Durée totale du pipeline vert (7 étapes, version avec Keycloak, DAST et signature) | _à remesurer_ (3 min 50 s sans ces contrôles) | _à mesurer_ |
 | Temps avant le premier retour (`lint`) | ≈ 15 s | _à mesurer_ |
-| Durée de `test-integration` (Docker natif vs dind) | ≈ 20 s | _à mesurer_ |
+| Durée de `test-integration` (Docker natif vs dind) | _à remesurer_ (démarrage de Keycloak et ZAP compris) | _à mesurer_ |
 | Minutes consommées sur le quota | 0 (dépôt public) | _à mesurer_ |
 
 ## 4. Forces, faiblesses, limites
@@ -71,6 +74,6 @@
 Voir `demos/cicd/README.md`. Les différences **visibles à l'écran** :
 1. Le même commit cassé échoue dans les deux outils, au même stage (`test-unit`), et rien n'est publié.
 2. Rapport de tests : onglet **Tests** natif dans GitLab vs résumé écrit à la main dans GitHub.
-3. Sécurité : onglet **Security** (SARIF) de GitHub vs rapports en artefacts dans GitLab Free.
+3. Sécurité : onglet **Security** (SARIF de Semgrep, Gitleaks et Trivy) de GitHub vs rapports en artefacts dans GitLab Free ; signature de l'image vérifiée avant `deploy-dev` dans les deux.
 4. Exécution : Kind dans le runner GitHub (vrai rollout) vs `kubeconform` dans GitLab (dind).
 5. Les deux fichiers YAML côte à côte : stages natifs vs `needs`, `extends` vs répétition.

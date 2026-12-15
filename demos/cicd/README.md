@@ -63,8 +63,8 @@ Et noter les liens d'un pipeline **vert complet** sur `main` dans les deux outil
 2. GitLab → *Build → Pipelines* → pipeline rouge de `demo/test-casse`
 3. GitHub → *Actions* → dernier pipeline vert de `main` (graphe des jobs + résumé `test-unit`)
 4. GitLab → dernier pipeline vert : graphe des stages + onglet **Tests**
-5. GitHub → *Security → Code scanning* (alertes Semgrep / Trivy, filtrer par outil)
-6. GitHub → job `deploy-dev` vert, étape « Déployer et vérifier le rollout »
+5. GitHub → *Security → Code scanning* (alertes Semgrep / Gitleaks / Trivy, filtrer par outil)
+6. GitHub → job `deploy-dev` vert : étapes « N'admettre que l'image signée » et « Déployer et vérifier le rollout » ; job `test-integration` : sortie du scan ZAP
 7. Éditeur : `.github/workflows/ci.yml` et `.gitlab-ci.yml` côte à côte
 8. Terminal en grande police, positionné sur `demo/test-casse`
 
@@ -75,9 +75,9 @@ Et noter les liens d'un pipeline **vert complet** sur `main` dans les deux outil
 | 0:00 – 0:30 | Schéma `P2-pipeline-tests` | « Un seul service, le Service Annonces, deux outils, **exactement les mêmes 7 étapes** et les mêmes outils dedans. Ce qu'on compare, c'est la plateforme. L'ordre va du contrôle le moins cher au plus cher. » |
 | 0:30 – 1:10 | Onglets 1 et 2 : PR rouge dans GitHub, pipeline rouge dans GitLab | « Un développeur a désactivé la détection des téléphones : la règle F8 n'est plus respectée. Dans les deux outils, `test-unit` échoue, et tout ce qui suit est ignoré : **aucune image n'est construite ni publiée**. » Cliquer sur le test en échec : GitLab l'affiche dans l'onglet *Tests*, GitHub dans le journal. |
 | 1:10 – 1:25 | Terminal : `git push` du commit de correction | « Je corrige et je pousse : les deux pipelines repartent seuls (GitLab via le miroir). On ne va pas attendre : voici un pipeline vert identique. » |
-| 1:25 – 2:15 | Onglets 3 et 4 : pipelines verts | Montrer le séquencement : « GitLab a des **stages natifs**, GitHub reconstruit l'ordre avec `needs`. » Montrer la **couverture** affichée par GitLab et le résumé écrit à la main côté GitHub. Ouvrir `test-integration` : « L'image réelle est démarrée avec un faux serveur OIDC : 401, 403, 201, 422. » |
-| 2:15 – 2:45 | Onglet 5 puis artefact `trivy-report.json` côté GitLab | « Sécurité : Semgrep et Trivy publient en SARIF dans l'onglet Security de GitHub. Dans GitLab Free, ce sont des artefacts ; la vue consolidée demande l'offre Ultimate. » |
-| 2:45 – 3:05 | Onglet 6 | « Différence d'exécution : le runner GitHub est une VM avec Docker, on y crée un **vrai cluster Kubernetes éphémère** et on vérifie le rollout. Sur GitLab.com, le job tourne dans un conteneur : il faut Docker-in-Docker, et on se limite à valider les manifestes. » |
+| 1:25 – 2:15 | Onglets 3 et 4 : pipelines verts | Montrer le séquencement : « GitLab a des **stages natifs**, GitHub reconstruit l'ordre avec `needs`. » Montrer la **couverture** affichée par GitLab et le résumé écrit à la main côté GitHub. Ouvrir `test-integration` : « L'image réelle est testée avec un **vrai Keycloak**, le realm d'Aurore : 200, 401, 403, 201. Puis on lui envoie des jetons piégés, alg=none, signés avec la clé publique : tous refusés. Et ZAP scanne le service en marche. » |
+| 2:15 – 2:45 | Onglet 5 puis artefact `trivy-report.json` côté GitLab | « Sécurité : Semgrep, Gitleaks et Trivy publient en SARIF dans l'onglet Security de GitHub. Dans GitLab Free, ce sont des artefacts ; la vue consolidée demande l'offre Ultimate. Les seuils sont ceux de la politique de sécurité : CVE critique ou haute corrigeable = échec. » |
+| 2:45 – 3:05 | Onglet 6 | « Avant de déployer, on vérifie la **signature** de l'image : seule celle signée par notre pipeline passe, dans les deux outils, sans aucune clé à gérer. Différence d'exécution : le runner GitHub est une VM avec Docker, on y crée un **vrai cluster Kubernetes éphémère**. Sur GitLab.com, le job tourne dans un conteneur : Docker-in-Docker, et on se limite à valider les manifestes. » |
 | 3:05 – 3:30 | Onglet 7 : les deux YAML | Verdict : « Pour Collector V1, **GitHub Actions** : zéro infrastructure, Docker natif, l'équipe y est déjà. **GitLab** si Collector doit tout héberger en France : la plateforme complète s'auto-héberge gratuitement. » |
 
 ## Plan B

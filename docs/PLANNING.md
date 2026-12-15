@@ -30,7 +30,7 @@ Ensuite, travail en parallèle (chacun avec son agent).
 | Partie | J1 | J2 | J3 | J4 | J5 | Notes |
 |---|---|---|---|---|---|---|
 | P1 Processus et qualité (Soufian) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | |
-| P2 CI/CD et tests (Ethan) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P2 CI/CD et tests (Ethan) | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | Service Annonces, 2 pipelines, docs tests et comparaison, schéma, script de démo : PR `p2/service-annonces`. Reste : miroir GitLab (secrets à créer par un admin), mesures, vidéo de secours |
 | P3 Architecture et orchestration (Clément) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 | P4 Sécurité (Aurore) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 

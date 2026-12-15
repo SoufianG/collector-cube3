@@ -1,6 +1,6 @@
 # Plan minuté de la soutenance (20 min)
 
-**Support :** artefact Claude Slides — lien : _à compléter par P1_
+**Support :** artefact Claude Slides — https://claude.ai/artifact/Xbpg9ySRb8Rin1vEivJLVt (15 slides, gabarit à compléter après fusion des branches)
 
 | Temps | Séquence | Qui | Critère de la grille |
 |---|---|---|---|

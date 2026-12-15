@@ -25,13 +25,15 @@ Sorties brutes : `demos/orchestration/captures/mesures-15-12.txt`.
 | Mesure | Kubernetes | Swarm |
 |---|---|---|
 | Passer de 2 à 3 réplicas prêts | **2,0 s** | 3,7 s |
-| Retour au nombre voulu après la perte d'un conteneur | **5,0 et 6,1 s** | 9,9 et 10,0 s |
+| Retour au nombre voulu après la perte d'un conteneur | **1,7 à 6,1 s** (3 essais) | 9,9 à 10,0 s (3 essais) |
 | Mémoire de l'orchestrateur (hors application) | ~665 Mio (control plane + DNS 479, Ingress 186) | **~0** (intégré au démon Docker) |
 | Mémoire d'un conteneur Annonces | ~32 Mio | ~24 Mio |
 | Lignes utiles de description du service | 88 (Deployment, Service, Ingress) | **31** (un fichier Compose) |
 
-Les deux se réparent seuls. Swarm est plus lent à revenir : il ne compte un conteneur comme prêt qu'après
-sa première vérification de santé (toutes les 5 s), alors que Kubernetes sonde le nouveau Pod dès son démarrage.
+Les deux se réparent seuls. Kubernetes déclare le nouveau Pod prêt à sa première sonde `readiness` réussie,
+qui passe toutes les 5 s : d'où une durée entre 2 et 6 s selon le moment où elle tombe. Swarm attend son
+délai de redémarrage par défaut (5 s), puis la première vérification de santé (5 s) : d'où 10 s, très
+régulier (réglable avec `restart_policy.delay`).
 
 ## 4. Comparaison critère par critère
 

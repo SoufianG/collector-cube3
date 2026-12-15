@@ -71,7 +71,7 @@ voit. C'est pour cela que le système se répare tout seul : il suffit qu'un éc
 
 | Mécanisme | Ce qui se passe | Démontré |
 |---|---|---|
-| Auto-réparation | Un Pod disparaît → le ReplicaSet compte 1 sur 2 → il en recrée un (étapes 3 à 6) | `demo.sh heal` : retour à l'état voulu en 5 à 6 s |
+| Auto-réparation | Un Pod disparaît → le ReplicaSet compte 1 sur 2 → il en recrée un (étapes 3 à 6) | `demo.sh heal` : retour à l'état voulu en 2 à 6 s |
 | Mise à l'échelle manuelle | `kubectl scale` change le nombre voulu dans etcd ; les contrôleurs font le reste | `demo.sh scale 3` : 3 Pods prêts en 2 s |
 | Mise à l'échelle automatique | Le HPA ajuste le nombre de réplicas selon le CPU mesuré | prévu pour l'oral individuel (metrics-server) |
 | Mise à jour progressive | Le Deployment remplace les Pods un par un ; `kubectl rollout undo` revient en arrière | |

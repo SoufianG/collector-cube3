@@ -28,6 +28,10 @@ $ demo.sh heal          (2e mesure)
 Kubernetes revenu à 3 prêts en 6.1 s
 Swarm revenu à 3 prêts en 10.0 s
 
+$ demo.sh heal          (3e mesure, rejouée par Clément)
+Kubernetes revenu à 3 prêts en 1.7 s
+Swarm revenu à 3 prêts en 10.0 s
+
 Mémoire (docker stats, crictl stats)
 Conteneur annonces (Swarm)           ~24 Mio chacun
 Nœud Minikube                        1,6 Gio au total, dont :

@@ -64,7 +64,7 @@ Les deux émettent des jetons équivalents. Le **même code** (Service Annonces)
 - **Limites constatées** : offre gratuite → journaux conservés peu de temps, MFA avancé et support réservés aux offres payantes ; le flux `password` utilisé pour la démo en terminal doit être explicitement activé (et ne doit pas l'être en production) ; l'émetteur se termine par `/`, à recopier exactement.
 - **Constaté en le configurant (15/12)** :
   - le tenant est créé **aux États-Unis par défaut** ; la région ne se change plus ensuite (il a fallu recréer le compte en cochant « advanced settings ») → risque RGPD si personne n'y pense ;
-  - le jeton d'accès dure **24 h par défaut** (5 min dans notre realm Keycloak) : à réduire dans les réglages de l'API ;
+  - le jeton d'accès dure **24 h par défaut** (5 min dans notre realm Keycloak) : réduit à 300 s dans les réglages de l'API `collector-api`, vérifié sur un jeton ;
   - l'application doit être **explicitement autorisée** sur l'API (onglet *API Access*), sinon `Client is not authorized to access resource server` ;
   - un nouveau compte bénéficie de 22 jours d'essai des fonctions payantes : ce qu'on voit au début n'est pas ce que donne l'offre gratuite ;
   - la console évolue souvent (onglets déplacés) : la procédure écrite vieillit vite, contrairement à un fichier de configuration versionné.

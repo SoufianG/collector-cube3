@@ -62,6 +62,12 @@ Les deux émettent des jetons équivalents. Le **même code** (Service Annonces)
 - **Forces** : démarrage immédiat, zéro exploitation ; MFA et protections contre les attaques activables en quelques clics ; excellente documentation ; disponibilité garantie par l'éditeur.
 - **Faiblesses** : coût croissant avec les utilisateurs actifs ; configuration en clics, difficile à relire et à reproduire ; dépendance à un éditeur américain ; pas de rôle par défaut.
 - **Limites constatées** : offre gratuite → journaux conservés peu de temps, MFA avancé et support réservés aux offres payantes ; le flux `password` utilisé pour la démo en terminal doit être explicitement activé (et ne doit pas l'être en production) ; l'émetteur se termine par `/`, à recopier exactement.
+- **Constaté en le configurant (15/12)** :
+  - le tenant est créé **aux États-Unis par défaut** ; la région ne se change plus ensuite (il a fallu recréer le compte en cochant « advanced settings ») → risque RGPD si personne n'y pense ;
+  - le jeton d'accès dure **24 h par défaut** (5 min dans notre realm Keycloak) : à réduire dans les réglages de l'API ;
+  - l'application doit être **explicitement autorisée** sur l'API (onglet *API Access*), sinon `Client is not authorized to access resource server` ;
+  - un nouveau compte bénéficie de 22 jours d'essai des fonctions payantes : ce qu'on voit au début n'est pas ce que donne l'offre gratuite ;
+  - la console évolue souvent (onglets déplacés) : la procédure écrite vieillit vite, contrairement à un fichier de configuration versionné.
 
 ## 5. Verdict pour Collector : **Keycloak**
 
@@ -81,7 +87,22 @@ Les deux émettent des jetons équivalents. Le **même code** (Service Annonces)
 
 **Quand Auth0 serait le bon choix :** si la priorité absolue était la mise sur le marché, sans personne pour exploiter un serveur d'identité. Grâce à OIDC, le code des services ne change pas : on garde la possibilité de basculer, **la migration des comptes** restant le vrai coût de sortie.
 
-## 6. Questions probables du jury
+## 6. Résultat des tests (15/12)
+
+Même Service Annonces (stub), même script `demo.sh`, seule `OIDC_ISSUER_URL` change :
+
+| Cas | Keycloak | Auth0 |
+|---|---|---|
+| Catalogue sans jeton | 200 | 200 |
+| Publier sans jeton | 401 | 401 |
+| alice (acheteur) publie | 403 | 403 |
+| bob (vendeur) publie | 201 | 201 |
+| alice supprime / admin supprime | 403 / 204 | 403 / 204 |
+| Jeton de l'autre fournisseur présenté | refusé (401, clé inconnue) | refusé (401, clé inconnue) |
+
+Sorties enregistrées : `demos/securite/captures/scenario-keycloak.txt` et `scenario-auth0.txt` (plan B).
+
+## 7. Questions probables du jury
 
 - **Pourquoi RS256 et pas HS256 ?** Asymétrique : les services n'ont que la clé publique ; un service compromis ne peut pas fabriquer de jetons. Le stub refuse tout autre algorithme (protection contre `alg=none`).
 - **Et si on vole un jeton ?** Durée de vie de 5 min, HTTPS obligatoire en production, refresh token révoqué à chaque usage (`revokeRefreshToken`), déconnexion = révocation de la session côté serveur.

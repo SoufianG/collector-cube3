@@ -25,6 +25,8 @@ Durée : environ 20 min, uniquement dans la console web (pas d'export « as code
 - Onglet **URLs** (et non *Settings*) → *Allowed Callback URLs* : `http://localhost:3000/callback`
 - Onglet *Settings*, tout en bas → *Advanced Settings* → onglet *Grant Types* : cocher **Password** (uniquement pour la démo en terminal, comme `directAccessGrantsEnabled` côté Keycloak). Auth0 affiche un avertissement : « Password … with public applications is not recommended » — c'est voulu pour la démo, à désactiver en production.
 - Noter le *Client ID* (sous le nom de l'application) → `AUTH0_CLIENT_ID`.
+- Onglet **API Access** → ligne `collector-api` → *Edit* → *User-Delegated Access* → **Grant Access**. Sans cela : `Client … is not authorized to access resource server "collector-api"`.
+- Recommandé : *Applications → APIs → collector-api → Settings* → *Maximum Access Token Lifetime* à 300 s (24 h par défaut), pour faire comme Keycloak.
 - Menu *Settings* du tenant (en bas du menu de gauche) → onglet *General* → *API Authorization Settings* → *Default Directory* : choisir `Username-Password-Authentication` (obligatoire pour le flux Password).
 
 > Il n'y a pas de bouton d'enregistrement fixe : après une modification, une barre **« You have unsaved changes » → Save** apparaît en bas de la page.

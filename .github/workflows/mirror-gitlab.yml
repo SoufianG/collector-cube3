@@ -1,0 +1,44 @@
+# Miroir du dépôt GitHub vers GitLab.com, pour faire tourner .gitlab-ci.yml sur le même code.
+# Le miroir « pull » natif de GitLab est réservé aux offres payantes : on pousse donc depuis GitHub.
+#
+# Configuration (une seule fois, par un admin du dépôt GitHub) :
+#   - variable  GITLAB_REPO          : chemin du projet GitLab, ex. « ethan/collector-cube3 »
+#   - secret    GITLAB_MIRROR_TOKEN  : jeton d'accès personnel GitLab, portée write_repository uniquement,
+#                                      avec une date d'expiration
+# Sans cette configuration, le job est ignoré (le pipeline GitHub reste vert).
+
+name: Miroir GitLab
+
+on:
+  push:
+    branches: ["**"]
+  delete:
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-gitlab
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    name: mirror-gitlab
+    if: vars.GITLAB_REPO != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Pousser les branches vers GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_MIRROR_TOKEN }}
+          GITLAB_REPO: ${{ vars.GITLAB_REPO }}
+        run: |
+          git remote add gitlab "https://oauth2:${GITLAB_TOKEN}@gitlab.com/${GITLAB_REPO}.git"
+          if [ "${{ github.event_name }}" = "delete" ]; then
+            git push gitlab --delete "${{ github.event.ref }}" || true
+          else
+            git push gitlab --force "HEAD:refs/heads/${GITHUB_REF_NAME}"
+          fi

@@ -35,13 +35,13 @@
 
 ## Checklist
 
-- [ ] D-002 actée (choix des 2 outils)
-- [ ] Service Annonces + tests
+- [x] D-002 actée (choix des 2 outils)
+- [x] Service Annonces + tests
 - [ ] Pipeline GitHub Actions vert
 - [ ] Miroir GitLab + pipeline GitLab vert
-- [ ] Comparaison rédigée
-- [ ] Doc tests + schéma du pipeline
-- [ ] Script de démo + vidéo de secours enregistrée
+- [x] Comparaison rédigée (mesures à relever)
+- [x] Doc tests + schéma du pipeline
+- [ ] Script de démo (fait) + vidéo de secours enregistrée
 - [ ] Slides livrées à P1 (J5 midi)
 
 ## Pour ton oral individuel

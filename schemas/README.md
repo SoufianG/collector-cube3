@@ -11,7 +11,7 @@ Palette, légende et règles : `docs/CONVENTIONS.md` § 2. Schémas **faits mais
 |---|---|---|---|
 | Cycle de vie DevSecOps | P1 | | `export/P1-cycle-devsecops.png` |
 | Métiers et interactions | P1 | | `export/P1-metiers.png` |
-| Pipeline et types de tests | P2 | | `export/P2-pipeline-tests.png` |
+| Pipeline et types de tests | P2 | https://claude.ai/artifact/E259Qsj7YEba1UUh8xDyiN | `export/P2-pipeline-tests.png` (source : `sources/P2-pipeline-tests.svg`) |
 | Architecture physique | P3 | [tableau blanc](https://claude.ai/artifact/AhVo4sPc5mfA5xBw4a4Gqm) · source `sources/P3-architecture-physique.svg` | `export/P3-architecture-physique.png` |
 | Architecture interne Kubernetes | P3 | | `export/P3-kubernetes.png` |
 | Politique de sécurité | P4 | https://claude.ai/artifact/KUuU71oA3Zga77JZLwLhm2 | `export/P4-politique-securite.png` |

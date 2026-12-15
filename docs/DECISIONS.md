@@ -66,6 +66,17 @@
 - **Impacts sur les autres parties :** P1, cartographie des compétences et métiers inchangée ; P2, aucun (le Service Annonces du contrat C1 garde son nom) ; P3, schéma d'architecture physique construit sur ces 8 services ; P4, la politique de sécurité peut s'appuyer sur l'isolement du Service Paiement (PCI-DSS) et de l'Application back-office (MFA), et sur les événements de la Détection de fraude.
 - **Responsable :** P3 (Clément).
 
+## D-009 — Service Annonces : Node.js + Fastify
+- **Statut :** PROPOSÉE (15/12, P2) — à valider par le groupe dans la PR
+- **Décision :** le Service Annonces (contrat C1) est écrit en **Node.js 24 (LTS) avec Fastify** ; vérification des jetons OIDC avec la bibliothèque `jose` ; tests avec le lanceur intégré `node:test` ; image **distroless** non root (UID 65532).
+- **Raison :** service léger et rapide à tester ; image petite, ce qui raccourcit `build`, `scan-image` et les déploiements de P3 ; validation des entrées par schéma JSON intégrée à Fastify ; `jose` découvre les clés publiques (JWKS) à partir de `OIDC_ISSUER_URL` seul, ce qui permet de passer de Keycloak à Auth0 sans toucher au code (C2). Image distroless : ni shell ni gestionnaire de paquets, donc moins de CVE et de surface d'attaque.
+- **Alternatives écartées :** Spring Boot (image et temps de build plus lourds), Python/FastAPI (équivalent, l'équipe a choisi Node.js).
+- **Impacts sur les autres parties :**
+  - P3 : l'image écoute sur `8080`, `GET /health` pour les sondes ; elle tourne en non root (UID 65532), compatible `runAsNonRoot` et `readOnlyRootFilesystem`.
+  - P4 : le service applique les vérifications de C2 dans l'ordre (RS256 seul, `iss` égal à `OIDC_ISSUER_URL`, `aud` = `collector-api`, `exp`, rôle dans le seul claim `https://collector.shop/roles`). Le corps du `POST` utilise des identifiants anglais (`title`, `price`…, voir C1) : le scénario de `demos/securite/demo.sh` doit envoyer `{"title":…,"price":…}`.
+  - Tous : outils des étapes du pipeline, alignés sur les contrôles de `P4-politique-securite.md` § 5 : ESLint (`lint`) ; `node:test` (`test-unit`) ; Semgrep, npm audit, Gitleaks (`sast`) ; SBOM CycloneDX (`build`) ; Trivy + signature cosign keyless (`scan-image`) ; Keycloak réel + jetons piégés + OWASP ZAP (`test-integration`) ; vérification de la signature, kubeconform + Trivy config, Kind (`deploy-dev`).
+- **Responsable :** P2 (Ethan).
+
 ---
 
 ## Modèle

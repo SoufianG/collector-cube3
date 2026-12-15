@@ -1,0 +1,11 @@
+node_modules
+test
+reports
+coverage
+k8s
+.env
+.env.*
+*.md
+eslint.config.js
+Dockerfile
+.dockerignore

@@ -31,7 +31,7 @@ Ensuite, travail en parallèle (chacun avec son agent).
 |---|---|---|---|---|---|---|
 | P1 Processus et qualité (Soufian) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | P2 CI/CD et tests (Ethan) | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | PR `p2/service-annonces` : service aligné sur C2 (claim unique, iss exact, RS256), pipelines avec tous les contrôles de P4 § 5 (secrets, SBOM, CVE haute, signature cosign, Keycloak réel, DAST ZAP, conformité des manifestes). Reste : miroir GitLab (secrets à créer par un admin), mesures, vidéo de secours, `demo.sh` de P4 à aligner sur le corps C1 |
-| P3 Architecture et orchestration (Clément) | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | Composants et D-008, schéma d'architecture physique, schéma interne Kubernetes faits. Cluster Minikube opérationnel (`k8s/README.md`) : Annonces + Keycloak, scénario 200/401/403/201 OK dans le cluster. Reste : démo Kubernetes vs Swarm, textes P3, slides |
+| P3 Architecture et orchestration (Clément) | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | Composants et D-008, schéma d'architecture physique, schéma interne Kubernetes faits. Cluster Minikube opérationnel (`k8s/README.md`) : Annonces + Keycloak, scénario 200/401/403/201 OK dans le cluster. Démo Kubernetes vs Swarm prête et mesurée (`demos/orchestration`), comparaison rédigée. Reste : textes P3 (architecture, Kubernetes), vidéo de secours, slides |
 | P4 Sécurité (Aurore) | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | Keycloak local testé (scénario 200/401/403/201 OK), politique, comparaison, schémas et slides rédigés. Auth0 configuré (tenant EU) et testé : mêmes résultats que Keycloak. Reste : test sur le cluster de P3, vidéo de secours |
 
 ## Dépendances à surveiller

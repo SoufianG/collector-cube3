@@ -1,0 +1,39 @@
+# Service Annonces sur Docker Swarm : le pendant de k8s/base/annonces.yaml (D-004).
+#   docker stack deploy -c demos/orchestration/stack.yml collector
+# Même image que sur Kubernetes (publiée par le pipeline de P2). Pas de serveur d'autorisation ici :
+# la comparaison porte sur l'orchestration, l'authentification est la démo de P4.
+services:
+  annonces:
+    image: ghcr.io/soufiang/collector-annonces:latest
+    environment:
+      PORT: "8080"
+      AUTH_DISABLED: "true"
+    ports:
+      - "8090:8080"            # maillage de routage de Swarm : tout nœud répond sur 8090
+    user: "65532:65532"
+    read_only: true
+    cap_drop: ["ALL"]
+    # security_opt (no-new-privileges) est ignoré par « docker stack deploy » : pas d'équivalent
+    # en mode Swarm de allowPrivilegeEscalation: false de Kubernetes.
+    # Image distroless : ni shell ni curl. La sonde passe par le binaire node de l'image,
+    # là où Kubernetes fait un simple httpGet sans rien exécuter dans le conteneur.
+    healthcheck:
+      test: ["CMD", "/nodejs/bin/node", "-e",
+             "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    deploy:
+      replicas: 2
+      update_config:
+        parallelism: 1
+        order: start-first
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+      restart_policy:
+        condition: any
+      resources:
+        reservations: { cpus: "0.05", memory: 64M }
+        limits: { cpus: "0.5", memory: 256M }

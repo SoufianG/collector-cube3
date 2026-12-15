@@ -25,10 +25,12 @@
 - **Alternatives écartées :** RabbitMQ vs Kafka, Minikube vs Kind, Spring Boot vs Quarkus.
 - **Responsable :** P4 (Aurore).
 
-## D-004 — Orchestrateur pour les démos
-- **Statut :** ACTÉE (15/12, cadrage)
-- **Décision :** **Kubernetes** en local avec **Minikube**. Ce n'est pas une comparaison notée, juste la plateforme commune.
-- **Raison :** le schéma de l'environnement managé porte sur Kubernetes ; l'oral individuel exige un orchestrateur.
+## D-004 — Orchestrateur : comparaison Kubernetes vs Docker Swarm
+- **Statut :** ACTÉE (15/12, cadrage), modifiée le même jour
+- **Décision :** comparer **Kubernetes** (en local avec **Minikube**) et **Docker Swarm** (mode Swarm de Docker Engine), en déployant le même service Annonces sur les deux. Kubernetes reste la plateforme commune des démos.
+- **Raison :** le choix de l'orchestrateur est structurant pour la disponibilité et la montée en charge. Pour une petite équipe comme celle de Collector, Swarm est une vraie alternative : intégré à Docker, proche de Compose, simple à exploiter. Kubernetes apporte l'écosystème dont Collector a besoin pour évoluer (HPA, Ingress, cert-manager, opérateurs, service mesh). Le schéma de l'environnement managé porte sur Kubernetes.
+- **Points à mettre en avant :** Swarm est en maintenance côté Docker (support long terme assuré par Mirantis jusqu'à 2030) ; Kubernetes demande plus de compétences (formation à prévoir) ; ressources machine nécessaires.
+- **Place dans la grille :** comparaison complémentaire. Le critère « 2 solutions techniques » (3 pts) est déjà couvert par D-003 ; celle-ci justifie le choix de l'orchestrateur et prépare le critère « environnement managé ».
 - **Responsable :** P3 (Clément).
 
 ## D-005 — Style d'architecture cible

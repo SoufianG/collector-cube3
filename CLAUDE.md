@@ -17,7 +17,7 @@ Chaque agent travaille sur UNE partie, mais tous produisent un seul et même ren
 |---|---|---|
 | P1 — Processus, qualité, métiers, assemblage du support | `docs/livrables/P1-*`, `presentation/` | `parties/P1-processus-qualite.md` |
 | P2 — CI/CD (2 outils) et tests | `demos/cicd/`, `app/`, `.github/workflows/`, `.gitlab-ci.yml` | `parties/P2-cicd-tests.md` |
-| P3 — Architecture physique et orchestration | `k8s/`, `docs/livrables/P3-*` | `parties/P3-architecture-orchestration.md` |
+| P3 — Architecture physique et orchestration (Kubernetes vs Swarm) | `k8s/`, `demos/orchestration/`, `docs/livrables/P3-*` | `parties/P3-architecture-orchestration.md` |
 | P4 — Sécurité (2 solutions d'authentification + politique) | `demos/securite/`, `docs/livrables/P4-*` | `parties/P4-securite.md` |
 
 **Règle de propriété :** tu ne modifies que les dossiers de ta partie. Pour un fichier partagé

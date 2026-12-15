@@ -44,7 +44,15 @@ Voir `auth0/README.md`, puis `cp auth0/.env.example auth0/.env` et le compléter
 
 ### Service Annonces
 
-Avec le vrai service de P2 (`app/annonces/`) quand il est livré, sinon le stub :
+**Pour la démo : le vrai service de P2** (`app/annonces/`, Node ≥ 24) :
+
+```bash
+cd app/annonces && npm ci
+OIDC_ISSUER_URL=http://localhost:8081/realms/collector OIDC_AUDIENCE=collector-api npm start   # Keycloak
+OIDC_ISSUER_URL=https://dev-cube-3.eu.auth0.com/ OIDC_AUDIENCE=collector-api npm start          # Auth0
+```
+
+**Plan B : le stub** (même contrat C1, mêmes codes HTTP, aucune dépendance) :
 
 ```bash
 cd demos/securite
@@ -74,7 +82,7 @@ kubectl -n collector-security rollout status deploy/keycloak
 5. Jeton de bob décodé                         → iss, aud = collector-api, roles, exp (+5 min)
 ```
 
-Testé le 15/12 avec Keycloak 26.4 et le stub. Également vérifié : `DELETE` par `alice` → 403, par `admin` → 204 ; jeton dont le contenu a été modifié (rôle ajouté) → 401 « signature invalide ».
+Testé le 15/12 avec Keycloak 26.4 et Auth0, sur le **vrai Service Annonces de P2** et sur le stub (corps du `POST` conforme à C1 : `title`, `price`). Également vérifié : `DELETE` par `alice` → 403, par `admin` → 204 ; jeton dont le contenu a été modifié (rôle ajouté) → 401 « signature invalide ».
 
 ## Script de démo (≈ 3 min 30)
 

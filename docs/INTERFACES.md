@@ -37,6 +37,13 @@ Tant que P4 n'est pas prêt, P2 peut démarrer le service avec `AUTH_DISABLED=tr
 
 Le service de démo ne doit dépendre que de `OIDC_ISSUER_URL` : on passe de Keycloak à Auth0 sans toucher au code. C'est justement l'argument de la démo comparative.
 
+**Pour P2 (Service Annonces) :**
+- Vérifications obligatoires, dans l'ordre : signature RS256 (clé du JWKS selon le `kid`, recharger le JWKS si `kid` inconnu) → `iss` **égal** à `OIDC_ISSUER_URL` → `aud` contient `OIDC_AUDIENCE` (`collector-api`) → `exp` non dépassé → rôle dans `https://collector.shop/roles`.
+- Réponses : pas de jeton ou jeton invalide → `401` ; jeton valide sans le rôle → `403`. `GET /api/annonces` et `GET /health` restent publics.
+- Implémentation de référence, sans dépendance : `demos/securite/annonces-stub/server.mjs` (le framework de P2 aura sa propre bibliothèque JWT, mais les règles sont les mêmes).
+- Tester sans attendre P4 : `cd demos/securite/keycloak && cp .env.example .env && docker compose up -d`, puis `../demo.sh token keycloak bob` (jeton) et `../demo.sh scenario keycloak` (attendu : 200 / 401 / 403 / 201 sur `localhost:8080`).
+- Ces 4 cas sont de bons tests d'intégration pour l'étape `test-integration` (C4).
+
 ## C3 — Cluster (P3 → P2, P4)
 
 | Élément | Valeur |
@@ -46,6 +53,9 @@ Le service de démo ne doit dépendre que de `OIDC_ISSUER_URL` : on passe de Key
 | Ingress | contrôleur NGINX ; hôtes `annonces.collector.local`, `auth.collector.local` |
 | Manifestes | `k8s/base/` (communs) + `k8s/overlays/dev/` (Kustomize) |
 | Démarrage | `k8s/README.md` : une seule suite de commandes pour monter le cluster de zéro |
+| Keycloak (fourni par P4) | Kustomize prêt dans `demos/securite/keycloak/` : `kubectl apply -k demos/securite/keycloak` (namespace `collector-security`, Deployment + Service + Ingress `auth.collector.local`). Le Secret `keycloak-secrets` est créé à part depuis `.env` (`kubectl -n collector-security create secret generic keycloak-secrets --from-env-file=demos/securite/keycloak/.env`), jamais versionné. P3 peut le référencer depuis `k8s/overlays/dev/`. |
+
+**Point d'attention pour P3 :** le claim `iss` des jetons vaut `http://auth.collector.local/realms/collector`. Le Service Annonces (dans `collector-dev`) doit joindre Keycloak **sous ce même nom** pour lire les clés, sinon tous les jetons sont refusés (401). Prévoir que `auth.collector.local` soit résolu depuis les pods (ex. `hostAliases` vers l'IP de l'Ingress, ou réécriture DNS dans CoreDNS) et dans `/etc/hosts` du poste de démo.
 
 ## C4 — Pipeline (P2 → P1, P4)
 
@@ -60,6 +70,8 @@ Le service de démo ne doit dépendre que de `OIDC_ISSUER_URL` : on passe de Key
 7. `deploy-dev` — déploiement sur le cluster (ou simulé, voir P2)
 
 P1 reprend ces noms dans le schéma DevSecOps ; P4 rattache ses contrôles de sécurité aux étapes 3, 5 et 7.
+
+**Contrôles de sécurité par étape (P4 → P1, P2)** : tableau complet, seuils bloquants compris, dans `docs/livrables/P4-politique-securite.md` § 5, et en image dans `schemas/export/P4-politique-securite.png`. Bloquants : `test-unit` (tests 401/403), `sast` (SAST + SCA + secrets, gravité critique ou haute), `scan-image` (CVE critique ou haute corrigeable), `test-integration` (scénario OIDC + DAST de base), `deploy-dev` (manifestes conformes, images signées).
 
 ## C5 — Livrables pour le support (toutes → P1)
 

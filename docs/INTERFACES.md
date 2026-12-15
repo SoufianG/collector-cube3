@@ -29,7 +29,11 @@ Tant que P4 n'est pas prêt, P2 peut démarrer le service avec `AUTH_DISABLED=tr
 | Rôles (realm roles) | `acheteur`, `vendeur`, `admin` |
 | Utilisateurs de démo | `alice` (acheteur), `bob` (acheteur + vendeur), `admin` (admin). Mots de passe dans `.env`, jamais dans Git. |
 | Export de la configuration | `demos/securite/keycloak/realm-collector.json` (sans secrets) |
-| Auth0 | même nommage : API `collector-api`, rôles identiques, mappés dans un claim personnalisé |
+| Claim des rôles | `https://collector.shop/roles` (tableau de chaînes), **identique** chez Keycloak (mapper du client `collector-web`) et Auth0 (Action post-login) : le service lit ce seul claim |
+| Émetteur Keycloak | local : `http://localhost:8081/realms/collector` · cluster : `http://auth.collector.local/realms/collector` |
+| Émetteur Auth0 | `https://<tenant>.eu.auth0.com/` (avec la barre finale) |
+| Algorithme | le service n'accepte que `RS256` (refuse `none` et `HS256`) ; clés lues via la découverte OIDC (`/.well-known/openid-configuration` → `jwks_uri`) |
+| Auth0 | même nommage : API `collector-api`, rôles identiques, mappés dans le claim ci-dessus |
 
 Le service de démo ne doit dépendre que de `OIDC_ISSUER_URL` : on passe de Keycloak à Auth0 sans toucher au code. C'est justement l'argument de la démo comparative.
 

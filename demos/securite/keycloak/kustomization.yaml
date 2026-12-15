@@ -1,0 +1,14 @@
+# Keycloak sur le cluster Minikube (contrat C3) — namespace collector-security, hôte auth.collector.local
+# Le Secret n'est PAS versionné : il est créé depuis .env (voir ../README.md § Kubernetes).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: collector-security
+resources:
+  - k8s/keycloak.yaml
+configMapGenerator:
+  - name: keycloak-realm
+    files:
+      - realm-collector.json
+generatorOptions:
+  labels:
+    app.kubernetes.io/part-of: collector

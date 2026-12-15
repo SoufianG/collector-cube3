@@ -1,0 +1,31 @@
+# Keycloak local pour la démo sécurité (P4) — contrat C2 de docs/INTERFACES.md
+#
+# Usage :
+#   cp .env.example .env      # puis choisir des mots de passe
+#   docker compose up -d
+#   → console d'administration : http://localhost:8081/admin  (compte KC_BOOTSTRAP_ADMIN_*)
+#   → émetteur OIDC du realm   : http://localhost:8081/realms/collector
+#
+# Mode "start-dev" : HTTP, base H2 embarquée, caches locaux. Réservé à la démo.
+# En production : "start" + PostgreSQL + TLS + hostname fixe (voir docs/livrables/P4-comparaison-auth.md).
+
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:${KEYCLOAK_VERSION:-26.4}
+    container_name: collector-keycloak
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?à définir dans .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?à définir dans .env}
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      # Mots de passe des utilisateurs de démo, injectés dans realm-collector.json
+      # au moment de l'import (placeholders ${...}) : ils ne sont jamais dans Git.
+      ALICE_PASSWORD: ${ALICE_PASSWORD:?à définir dans .env}
+      BOB_PASSWORD: ${BOB_PASSWORD:?à définir dans .env}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?à définir dans .env}
+    ports:
+      - "8081:8080"   # 8080 est réservé au service Annonces (contrat C1)
+      - "9001:9000"   # santé et métriques : /health/ready, /metrics
+    volumes:
+      - ./realm-collector.json:/opt/keycloak/data/import/realm-collector.json:ro

@@ -100,6 +100,8 @@ echo "== 3. DAST de base : scan passif OWASP ZAP"
 # Volume nommé + docker cp : fonctionne aussi en Docker-in-Docker. -I : les avertissements ne font pas
 # échouer ZAP, c'est zap-gate.mjs qui applique le seuil de la politique (alerte haute = échec).
 docker volume create zap-wrk >/dev/null
+# Le volume neuf appartient à root : on l'ouvre en écriture à l'utilisateur « zap » de l'image.
+docker run --rm -u 0 -v zap-wrk:/zap/wrk --entrypoint chmod "$ZAP_IMAGE" 777 /zap/wrk
 docker run --name zap --network "$NET" -v zap-wrk:/zap/wrk "$ZAP_IMAGE" \
   zap-baseline.py -t http://annonces-kc:8080/api/annonces -J zap-report.json -I || true
 docker cp zap:/zap/wrk/zap-report.json "$REPORTS/zap-report.json"

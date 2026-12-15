@@ -258,7 +258,9 @@ publish-image:
     - docker push "$CI_REGISTRY_IMAGE/collector-annonces:$TAG" > push.log
     - cat push.log
     - docker push "$CI_REGISTRY_IMAGE/collector-annonces:latest"
-    - DIGEST="$(awk '/digest: sha256:/ {print $3; exit}' push.log)"
+    # Bloc littéral : le « : » suivi d'un espace dans le motif awk casserait le YAML.
+    - |
+      DIGEST="$(awk '/digest: sha256:/ {print $3; exit}' push.log)"
     - test -n "$DIGEST"
     - DIGEST_REF="$CI_REGISTRY_IMAGE/collector-annonces@$DIGEST"
     - cosign sign --yes "$DIGEST_REF"

@@ -32,7 +32,7 @@ Ensuite, travail en parallèle (chacun avec son agent).
 | P1 Processus et qualité (Soufian) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | P2 CI/CD et tests (Ethan) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 | P3 Architecture et orchestration (Clément) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| P4 Sécurité (Aurore) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P4 Sécurité (Aurore) | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | Keycloak local testé (scénario 200/401/403/201 OK), politique, comparaison, schémas et slides rédigés. Reste : tenant Auth0, test sur le cluster de P3, vidéo de secours |
 
 ## Dépendances à surveiller
 

@@ -1,0 +1,147 @@
+{
+  "realm": "collector",
+  "displayName": "Collector.shop",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "verifyEmail": true,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "waitIncrementSeconds": 60,
+  "maxFailureWaitSeconds": 900,
+  "permanentLockout": false,
+  "passwordPolicy": "length(12) and upperCase(1) and lowerCase(1) and digits(1) and notUsername and passwordHistory(3)",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "revokeRefreshToken": true,
+  "refreshTokenMaxReuse": 0,
+  "defaultSignatureAlgorithm": "RS256",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["fr", "en"],
+  "defaultLocale": "fr",
+  "eventsEnabled": true,
+  "eventsExpiration": 2592000,
+  "enabledEventTypes": [
+    "LOGIN", "LOGIN_ERROR", "LOGOUT", "REGISTER", "REGISTER_ERROR",
+    "CODE_TO_TOKEN", "CODE_TO_TOKEN_ERROR", "REFRESH_TOKEN", "REFRESH_TOKEN_ERROR",
+    "UPDATE_PASSWORD", "RESET_PASSWORD", "UPDATE_TOTP", "REMOVE_TOTP"
+  ],
+  "adminEventsEnabled": true,
+  "adminEventsDetailsEnabled": true,
+  "otpPolicyType": "totp",
+  "otpPolicyAlgorithm": "HmacSHA1",
+  "otpPolicyDigits": 6,
+  "otpPolicyPeriod": 30,
+  "roles": {
+    "realm": [
+      { "name": "acheteur", "description": "Particulier inscrit : peut acheter, noter, discuter avec un vendeur (F2, F5)" },
+      { "name": "vendeur", "description": "Particulier qui publie des annonces et gère ses boutiques (F2, F10)" },
+      { "name": "admin", "description": "Back-office : catégories, modération, suppression d'articles ou de vendeurs (F16)" },
+      {
+        "name": "default-roles-collector",
+        "description": "Rôles attribués à toute nouvelle inscription",
+        "composite": true,
+        "composites": { "realm": ["acheteur"] }
+      }
+    ]
+  },
+  "defaultRole": { "name": "default-roles-collector" },
+  "clients": [
+    {
+      "clientId": "collector-web",
+      "name": "Application web Collector.shop",
+      "description": "Client public (navigateur) : flux authorization code + PKCE. Les direct access grants ne sont activés que pour la démo en ligne de commande.",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "redirectUris": ["http://localhost:3000/*", "http://annonces.collector.local/*"],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:3000/*"
+      },
+      "protocolMappers": [
+        {
+          "name": "audience collector-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "collector-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "roles (claim commun Keycloak / Auth0)",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "https://collector\\.shop/roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "collector-api",
+      "name": "API Collector.shop (ressource)",
+      "description": "Représente l'API protégée : sert uniquement d'audience (aud) des jetons. Aucun flux de connexion.",
+      "enabled": true,
+      "publicClient": false,
+      "bearerOnly": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false
+    }
+  ],
+  "users": [
+    {
+      "username": "alice",
+      "email": "alice@collector.local",
+      "emailVerified": true,
+      "firstName": "Alice",
+      "lastName": "Acheteuse",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "${ALICE_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-collector"]
+    },
+    {
+      "username": "bob",
+      "email": "bob@collector.local",
+      "emailVerified": true,
+      "firstName": "Bob",
+      "lastName": "Vendeur",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "${BOB_PASSWORD}", "temporary": false }],
+      "realmRoles": ["default-roles-collector", "vendeur"]
+    },
+    {
+      "username": "admin",
+      "email": "admin@collector.local",
+      "emailVerified": true,
+      "firstName": "Admin",
+      "lastName": "Collector",
+      "enabled": true,
+      "credentials": [{ "type": "password", "value": "${ADMIN_PASSWORD}", "temporary": false }],
+      "realmRoles": ["admin"]
+    }
+  ]
+}

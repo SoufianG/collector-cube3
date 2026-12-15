@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Politique de sécurité de Collector : boucle PDCA autour du pipeline DevSecOps, contrôles par étape, supervision, incidents, sauvegardes et périmètre du SI"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#333"/></marker></defs><rect width="1920" height="1080" fill="#ffffff"/><text x="40" y="58" font-size="36" text-anchor="start" fill="#1a1a1a" font-weight="700">Politique de sécurité de Collector : une boucle PDCA autour du cycle DevSecOps</text>
+<text x="40" y="94" font-size="20" text-anchor="start" fill="#444">Chaque commit traverse des contrôles automatiques ; ce que la supervision et les incidents révèlent fait évoluer la politique.</text>
+<rect x="40" y="140" width="430" height="165" rx="10" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="60" y="176" font-size="24" text-anchor="start" fill="#7a2e2a" font-weight="700">PLAN — analyser</text>
+<text x="60" y="214" font-size="19" text-anchor="start" fill="#1a1a1a">• Risques : EBIOS RM, matrice P × I</text>
+<text x="60" y="244" font-size="19" text-anchor="start" fill="#1a1a1a">• Inventaire du parc (DICP)</text>
+<text x="60" y="274" font-size="19" text-anchor="start" fill="#1a1a1a">• Seuils du pipeline, RGPD</text>
+<polyline points="473,222.5 501,222.5" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="505" y="140" width="430" height="165" rx="10" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="525" y="176" font-size="24" text-anchor="start" fill="#7a2e2a" font-weight="700">DO — appliquer</text>
+<text x="525" y="214" font-size="19" text-anchor="start" fill="#1a1a1a">• Contrôles auto. du pipeline</text>
+<text x="525" y="244" font-size="19" text-anchor="start" fill="#1a1a1a">• MFA, moindre privilège</text>
+<text x="525" y="274" font-size="19" text-anchor="start" fill="#1a1a1a">• Secrets hors de Git, TLS</text>
+<polyline points="938,222.5 966,222.5" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="970" y="140" width="430" height="165" rx="10" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="990" y="176" font-size="24" text-anchor="start" fill="#7a2e2a" font-weight="700">CHECK — mesurer</text>
+<text x="990" y="214" font-size="19" text-anchor="start" fill="#1a1a1a">• Indicateurs mensuels</text>
+<text x="990" y="244" font-size="19" text-anchor="start" fill="#1a1a1a">• Tests de restauration, DAST</text>
+<text x="990" y="274" font-size="19" text-anchor="start" fill="#1a1a1a">• Test d'intrusion annuel</text>
+<polyline points="1403,222.5 1431,222.5" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1435" y="140" width="430" height="165" rx="10" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="1455" y="176" font-size="24" text-anchor="start" fill="#7a2e2a" font-weight="700">ACT — corriger</text>
+<text x="1455" y="214" font-size="19" text-anchor="start" fill="#1a1a1a">• Retours d'expérience</text>
+<text x="1455" y="244" font-size="19" text-anchor="start" fill="#1a1a1a">• Règles et seuils durcis</text>
+<text x="1455" y="274" font-size="19" text-anchor="start" fill="#1a1a1a">• Formation ciblée</text>
+<polyline points="1650,138 1650,118 255,118 255,136" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)" stroke-dasharray="9 7"/>
+<rect x="700" y="108" width="504" height="22" fill="#fff"/>
+<text x="952" y="125" font-size="17" text-anchor="middle" fill="#333">nouvelle boucle : revue mensuelle, analyse de risques annuelle</text>
+<polyline points="720,307 720,364" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="732" y="348" font-size="17" text-anchor="start" fill="#333">à chaque commit</text>
+<rect x="65" y="370" width="170" height="52" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="2"/>
+<text x="150.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">Poste dev</text>
+<rect x="65" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="150.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">pre-commit</text>
+<text x="150.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">secrets</text>
+<polyline points="235,396 244,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="245" y="370" width="170" height="52" rx="8" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="2"/>
+<text x="330.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">Pull request</text>
+<rect x="245" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="330.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">relecture</text>
+<text x="330.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">obligatoire</text>
+<polyline points="415,396 424,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="425" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="510.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">lint</text>
+<rect x="425" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="510.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">règles de</text>
+<text x="510.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">sécurité</text>
+<polyline points="595,396 604,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="605" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="690.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">test-unit</text>
+<rect x="605" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="690.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">tests 401 / 403</text>
+<rect x="635" y="536" width="110" height="30" rx="15" fill="#B85450"/>
+<text x="690.0" y="557" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">bloquant</text>
+<polyline points="775,396 784,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="785" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="870.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">sast</text>
+<rect x="785" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="870.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">SAST + SCA</text>
+<text x="870.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">secrets</text>
+<rect x="815" y="536" width="110" height="30" rx="15" fill="#B85450"/>
+<text x="870.0" y="557" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">bloquant</text>
+<polyline points="955,396 964,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="965" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="1050.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">build</text>
+<rect x="965" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="1050.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">non-root</text>
+<text x="1050.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">SBOM</text>
+<polyline points="1135,396 1144,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1145" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="1230.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">scan-image</text>
+<rect x="1145" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="1230.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">CVE image</text>
+<text x="1230.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">signature</text>
+<rect x="1175" y="536" width="110" height="30" rx="15" fill="#B85450"/>
+<text x="1230.0" y="557" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">bloquant</text>
+<polyline points="1315,396 1324,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1325" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="1410.0" y="403" font-size="16" text-anchor="middle" fill="#1a1a1a" font-weight="700">test-integration</text>
+<rect x="1325" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="1410.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">DAST</text>
+<text x="1410.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">scénario OIDC</text>
+<rect x="1355" y="536" width="110" height="30" rx="15" fill="#B85450"/>
+<text x="1410.0" y="557" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">bloquant</text>
+<polyline points="1495,396 1504,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1505" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="1590.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">deploy-dev</text>
+<rect x="1505" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="1590.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">manifestes</text>
+<text x="1590.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">images signées</text>
+<rect x="1535" y="536" width="110" height="30" rx="15" fill="#B85450"/>
+<text x="1590.0" y="557" font-size="17" text-anchor="middle" fill="#fff" font-weight="700">bloquant</text>
+<polyline points="1675,396 1684,396" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<rect x="1685" y="370" width="170" height="52" rx="8" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="1770.0" y="403" font-size="18" text-anchor="middle" fill="#1a1a1a" font-weight="700">Exploitation</text>
+<rect x="1685" y="432" width="170" height="150" rx="8" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="1770.0" y="468" font-size="18" text-anchor="middle" fill="#1a1a1a">scan quotidien</text>
+<text x="1770.0" y="496" font-size="18" text-anchor="middle" fill="#1a1a1a">des images</text>
+<text x="65" y="358" font-size="19" text-anchor="start" fill="#333" font-weight="700">Étapes du pipeline (contrat C4) et contrôles de sécurité</text>
+<rect x="65" y="680" width="555" height="130" rx="10" fill="#FFF2CC" stroke="#D6B656" stroke-width="2"/>
+<text x="342" y="720" font-size="23" text-anchor="middle" fill="#1a1a1a" font-weight="700">Sauvegardes 3-2-1</text>
+<text x="342" y="754" font-size="19" text-anchor="middle" fill="#1a1a1a">RPO 15 min · RTO 4 h</text>
+<text x="342" y="784" font-size="19" text-anchor="middle" fill="#1a1a1a">restauration testée chaque trimestre</text>
+<rect x="660" y="680" width="555" height="130" rx="10" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="937" y="720" font-size="23" text-anchor="middle" fill="#7a2e2a" font-weight="700">Gestion des incidents</text>
+<text x="937" y="754" font-size="19" text-anchor="middle" fill="#1a1a1a">qualifier · confiner · éradiquer · rétablir</text>
+<text x="937" y="784" font-size="19" text-anchor="middle" fill="#1a1a1a">retour d’expérience · CNIL sous 72 h</text>
+<rect x="1255" y="680" width="600" height="130" rx="10" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="1555" y="720" font-size="23" text-anchor="middle" fill="#1a1a1a" font-weight="700">Supervision des applications et de l’infra</text>
+<text x="1555" y="754" font-size="19" text-anchor="middle" fill="#1a1a1a">journaux · métriques · traces · alertes</text>
+<text x="1555" y="784" font-size="19" text-anchor="middle" fill="#1a1a1a">Keycloak, audit K8s, O365, WordPress, EDR</text>
+<polyline points="1770.0,584 1770.0,676" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1760.0" y="660" font-size="17" text-anchor="end" fill="#333">journaux</text>
+<polyline points="1255,745.0 1219,745.0" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="1237" y="670" font-size="17" text-anchor="middle" fill="#333">alerte</text>
+<polyline points="660,745.0 624,745.0" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="642" y="670" font-size="17" text-anchor="middle" fill="#333">restaurer</text>
+<polyline points="1855,710 1890,710 1890,180 1869,180" fill="none" stroke="#333" stroke-width="2.5" marker-end="url(#a)" stroke-dasharray="9 7"/>
+<rect x="1878" y="330" width="24" height="260" fill="#fff"/>
+<text x="1896" y="460" font-size="17" text-anchor="middle" fill="#333" transform="rotate(-90 1896 460)">indicateurs et incidents</text>
+<text x="65" y="868" font-size="21" text-anchor="start" fill="#333" font-weight="700">Périmètre protégé : tout le SI, pas seulement Collector.shop</text>
+<rect x="65" y="888" width="190" height="52" rx="26" fill="#D5E8D4" stroke="#82B366" stroke-width="2"/>
+<text x="160.0" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">Collector.shop</text>
+<rect x="268" y="888" width="230" height="52" rx="26" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="383.0" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">Serveur d'autorisation</text>
+<rect x="511" y="888" width="260" height="52" rx="26" fill="#FFF2CC" stroke="#D6B656" stroke-width="2"/>
+<text x="641.0" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">Cluster · CI/CD · registre</text>
+<rect x="784" y="888" width="215" height="52" rx="26" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="2"/>
+<text x="891.5" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">Postes Win 11 · Mac</text>
+<rect x="1012" y="888" width="230" height="52" rx="26" fill="#F5F5F5" stroke="#666666" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1127.0" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">Office 365 · Power BI</text>
+<rect x="1255" y="888" width="150" height="52" rx="26" fill="#F5F5F5" stroke="#666666" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1330.0" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">WordPress</text>
+<rect x="1418" y="888" width="140" height="52" rx="26" fill="#F5F5F5" stroke="#666666" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1488.0" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">Adobe CC</text>
+<rect x="1571" y="888" width="200" height="52" rx="26" fill="#F5F5F5" stroke="#666666" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1671.0" y="921" font-size="18" text-anchor="middle" fill="#1a1a1a">Paiement · e-mail</text>
+<text x="65" y="1012" font-size="19" text-anchor="start" fill="#1a1a1a" font-weight="700">Légende</text>
+<rect x="160" y="994" width="30" height="24" rx="4" fill="#F8CECC" stroke="#B85450" stroke-width="2"/>
+<text x="200" y="1013" font-size="17" text-anchor="start" fill="#1a1a1a">Gouvernance et contrôles de sécurité</text>
+<rect x="539.5999999999999" y="994" width="30" height="24" rx="4" fill="#E1D5E7" stroke="#9673A6" stroke-width="2"/>
+<text x="579.5999999999999" y="1013" font-size="17" text-anchor="start" fill="#1a1a1a">Outillage et supervision</text>
+<rect x="815.9999999999999" y="994" width="30" height="24" rx="4" fill="#FFF2CC" stroke="#D6B656" stroke-width="2"/>
+<text x="855.9999999999999" y="1013" font-size="17" text-anchor="start" fill="#1a1a1a">Infrastructure</text>
+<rect x="1006.3999999999999" y="994" width="30" height="24" rx="4" fill="#D5E8D4" stroke="#82B366" stroke-width="2"/>
+<text x="1046.3999999999999" y="1013" font-size="17" text-anchor="start" fill="#1a1a1a">Services métier</text>
+<rect x="1205.3999999999999" y="994" width="30" height="24" rx="4" fill="#DAE8FC" stroke="#6C8EBF" stroke-width="2"/>
+<text x="1245.3999999999999" y="1013" font-size="17" text-anchor="start" fill="#1a1a1a">Postes, utilisateurs</text>
+<rect x="1447.3999999999999" y="994" width="30" height="24" rx="4" fill="#F5F5F5" stroke="#666666" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1487.3999999999999" y="1013" font-size="17" text-anchor="start" fill="#1a1a1a">Systèmes externes (SaaS, tiers)</text>
+<line x1="160" y1="1046" x2="210" y2="1046" stroke="#333" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="220" y="1052" font-size="17" text-anchor="start" fill="#1a1a1a">flux, enchaînement</text>
+<line x1="420" y1="1046" x2="470" y2="1046" stroke="#333" stroke-width="2.5" stroke-dasharray="9 7" marker-end="url(#a)"/>
+<text x="480" y="1052" font-size="17" text-anchor="start" fill="#1a1a1a">boucle de retour (amélioration continue)</text>
+<rect x="860" y="1034" width="80" height="24" rx="12" fill="#B85450"/>
+<text x="900" y="1051" font-size="15" text-anchor="middle" fill="#fff" font-weight="700">bloquant</text>
+<text x="952" y="1052" font-size="17" text-anchor="start" fill="#1a1a1a">= le pipeline échoue, rien n’est déployé</text>
+<text x="1855" y="1052" font-size="15" text-anchor="end" fill="#777">Groupe B · P4 · schéma fait maison</text></svg>

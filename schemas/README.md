@@ -14,4 +14,5 @@ Palette, légende et règles : `docs/CONVENTIONS.md` § 2. Schémas **faits mais
 | Pipeline et types de tests | P2 | | `export/P2-pipeline-tests.png` |
 | Architecture physique | P3 | | `export/P3-architecture-physique.png` |
 | Architecture interne Kubernetes | P3 | | `export/P3-kubernetes.png` |
-| Politique de sécurité | P4 | | `export/P4-politique-securite.png` |
+| Politique de sécurité | P4 | https://claude.ai/artifact/KUuU71oA3Zga77JZLwLhm2 | `export/P4-politique-securite.png` |
+| Flux OIDC de la démo Keycloak vs Auth0 | P4 | https://claude.ai/artifact/Biedu3nzqcaHu72RPw7BF4 | `export/P4-flux-oidc.png` |

@@ -327,9 +327,13 @@ jobs:
           docker load -i image.tar
           docker tag "collector-annonces:${TAG}" "${IMAGE}:${TAG}"
           docker tag "collector-annonces:${TAG}" "${IMAGE}:latest"
-          docker push "${IMAGE}:${TAG}"
+          # Digest lu dans la sortie du push : RepoDigests peut lister d'abord le nom local
+          # (collector-annonces@sha256:…), que cosign irait alors chercher sur Docker Hub.
+          docker push "${IMAGE}:${TAG}" | tee push.log
           docker push "${IMAGE}:latest"
-          DIGEST_REF="$(docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:${TAG}")"
+          DIGEST="$(awk '/digest: sha256:/ {print $3; exit}' push.log)"
+          test -n "$DIGEST"
+          DIGEST_REF="${IMAGE}@${DIGEST}"
           cosign sign --yes "$DIGEST_REF"
           cosign verify "$DIGEST_REF" \
             --certificate-identity-regexp "$SIGNER_IDENTITY_REGEXP" \

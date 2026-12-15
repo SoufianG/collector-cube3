@@ -39,14 +39,16 @@
 | **Courbe d'apprentissage** | Concepts simples (workflow, job, step), énormément d'exemples en ligne. | Concepts simples aussi ; Docker-in-Docker et les règles (`rules`, `workflow`) demandent un temps d'adaptation. | Légèrement GitHub |
 | **Vision DevSecOps globale** | Briques séparées (Actions, Packages, Security, Projects) intégrées à GitHub. | Une seule plateforme couvre tout le cycle : tickets, code, CI, registre, sécurité, environnements, supervision des déploiements. | GitLab |
 
-### Mesures (à relever sur les pipelines réels avant la soutenance)
+### Mesures (pipelines verts du 15/12 sur `main`)
 
 | Mesure | GitHub Actions | GitLab CI |
 |---|---|---|
-| Durée totale du pipeline vert (7 étapes, version avec Keycloak, DAST et signature) | 5 min 40 s (run du 15/12 ; 3 min 50 s avant ces contrôles) | _à mesurer_ |
-| Temps avant le premier retour (`lint`) | ≈ 15 s | _à mesurer_ |
-| Durée de `test-integration` (Docker natif vs dind) | 1 min 40 s (démarrage de Keycloak et ZAP compris) | _à mesurer_ |
-| Minutes consommées sur le quota | 0 (dépôt public) | _à mesurer_ |
+| Durée totale du pipeline vert (7 étapes, version avec Keycloak, DAST et signature) | 5 min 40 s (3 min 50 s avant ces contrôles) | 7 min 15 s (11 jobs, 0 s d'attente en file) |
+| Temps avant le premier retour (`lint`) | ≈ 15 s | 28 s |
+| Durée de `test-integration` (Docker natif vs dind) | 1 min 40 s (démarrage de Keycloak et ZAP compris) | 2 min 24 s (Docker-in-Docker) |
+| Minutes consommées sur le quota | 0 (dépôt public) | ≈ 8 min par pipeline (somme des jobs), soit ≈ 50 pipelines avec les 400 min/mois |
+
+Détail GitLab et captures : `demos/cicd/captures/README-gitlab.md`. Lecture : GitLab est plus lent d'environ 1 min 30 s, surtout à cause de Docker-in-Docker (`test-integration`, `publish-image`) et du démarrage d'un conteneur par job.
 
 ## 4. Forces, faiblesses, limites
 

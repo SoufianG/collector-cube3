@@ -254,9 +254,15 @@ publish-image:
     - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
     - docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
     - docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:latest"
-    - docker push "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
+    # Digest lu dans la sortie du push, comme côté GitHub (RepoDigests n'est pas fiable).
+    - docker push "$CI_REGISTRY_IMAGE/collector-annonces:$TAG" > push.log
+    - cat push.log
     - docker push "$CI_REGISTRY_IMAGE/collector-annonces:latest"
-    - DIGEST_REF="$(docker inspect --format '{{index .RepoDigests 0}}' "$CI_REGISTRY_IMAGE/collector-annonces:$TAG")"
+    # Bloc littéral : le « : » suivi d'un espace dans le motif awk casserait le YAML.
+    - |
+      DIGEST="$(awk '/digest: sha256:/ {print $3; exit}' push.log)"
+    - test -n "$DIGEST"
+    - DIGEST_REF="$CI_REGISTRY_IMAGE/collector-annonces@$DIGEST"
     - cosign sign --yes "$DIGEST_REF"
     - cosign verify "$DIGEST_REF" --certificate-identity-regexp "$SIGNER_IDENTITY_REGEXP"
       --certificate-oidc-issuer "$SIGNER_OIDC_ISSUER" > /dev/null

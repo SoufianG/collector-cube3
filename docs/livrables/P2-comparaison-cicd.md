@@ -40,10 +40,10 @@
 
 | Mesure | GitHub Actions | GitLab CI |
 |---|---|---|
-| Durée totale du pipeline vert | _à mesurer_ | _à mesurer_ |
-| Temps avant le premier retour (`lint`) | _à mesurer_ | _à mesurer_ |
-| Durée de `test-integration` (Docker natif vs dind) | _à mesurer_ | _à mesurer_ |
-| Minutes consommées sur le quota | _à mesurer_ | _à mesurer_ |
+| Durée totale du pipeline vert | 3 min 50 s (run du 15/12) | _à mesurer_ |
+| Temps avant le premier retour (`lint`) | ≈ 15 s | _à mesurer_ |
+| Durée de `test-integration` (Docker natif vs dind) | ≈ 20 s | _à mesurer_ |
+| Minutes consommées sur le quota | 0 (dépôt public) | _à mesurer_ |
 
 ## 4. Forces, faiblesses, limites
 

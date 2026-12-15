@@ -45,7 +45,7 @@ export class ListingStore {
     return this.#items.get(id);
   }
 
-  create({ title, description, price, shippingCost = 0, category, seller }) {
+  create({ title, description = '', price, shippingCost = 0, category = 'non-classe', seller }) {
     const listing = {
       id: randomUUID(),
       title,

@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildApp } from '../../src/app.js';
-import { AuthError } from '../../src/auth.js';
+import { AuthError, ROLES_CLAIM } from '../../src/auth.js';
 import { loadConfig } from '../../src/config.js';
 import { ListingStore } from '../../src/store.js';
 
@@ -10,9 +10,9 @@ import { ListingStore } from '../../src/store.js';
 
 const config = { authDisabled: false, issuerUrl: 'http://issuer.test', logLevel: 'silent' };
 const USERS = {
-  alice: { sub: 'alice', preferred_username: 'alice', realm_access: { roles: ['acheteur'] } },
-  bob: { sub: 'bob', preferred_username: 'bob', realm_access: { roles: ['acheteur', 'vendeur'] } },
-  admin: { sub: 'admin', preferred_username: 'admin', realm_access: { roles: ['admin'] } },
+  alice: { sub: 'alice', preferred_username: 'alice', [ROLES_CLAIM]: ['acheteur'] },
+  bob: { sub: 'bob', preferred_username: 'bob', [ROLES_CLAIM]: ['acheteur', 'vendeur'] },
+  admin: { sub: 'admin', preferred_username: 'admin', [ROLES_CLAIM]: ['admin'] },
 };
 const fakeVerify = async (token) => {
   if (token === 'down') throw new AuthError(503, 'injoignable');
@@ -37,6 +37,18 @@ describe('GET /health', () => {
     const res = await setup().inject({ method: 'GET', url: '/health' });
     assert.equal(res.statusCode, 200);
     assert.deepEqual(res.json(), { status: 'ok' });
+  });
+
+  it('ajoute les en-têtes de sécurité, y compris sur une erreur', async () => {
+    const app = setup();
+    for (const res of [
+      await app.inject({ method: 'GET', url: '/health' }),
+      await app.inject({ method: 'POST', url: '/api/annonces', payload: validListing }),
+    ]) {
+      assert.equal(res.headers['x-content-type-options'], 'nosniff');
+      assert.equal(res.headers['cache-control'], 'no-store');
+      assert.match(res.headers['content-security-policy'], /frame-ancestors 'none'/);
+    }
   });
 });
 
@@ -121,6 +133,12 @@ describe('POST /api/annonces (rôle vendeur)', () => {
       assert.equal(res.statusCode, 400);
     });
   }
+
+  it('201 avec le corps minimal (titre et prix) : description et catégorie par défaut', async () => {
+    const res = await post(setup(), auth('bob'), { title: 'Figurine Boba Fett 1979', price: 250 });
+    assert.equal(res.statusCode, 201);
+    assert.equal(res.json().category, 'non-classe');
+  });
 
   it('ignore les champs non prévus : impossible d\'usurper le vendeur ou le statut', async () => {
     const res = await post(setup(), auth('bob'), { ...validListing, seller: 'alice', status: 'x' });

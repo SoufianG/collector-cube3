@@ -1,6 +1,9 @@
 # Pipeline CI/CD du Service Annonces — GitHub Actions.
-# Mêmes étapes, mêmes noms et mêmes outils que .gitlab-ci.yml (contrat C4), pour une comparaison honnête :
-# lint → test-unit → sast (+ dependency-scan) → build → scan-image → test-integration → deploy-dev
+# Mêmes étapes, mêmes noms et mêmes outils que .gitlab-ci.yml (contrat C4), pour une comparaison honnête.
+# Contrôles de sécurité et seuils : docs/livrables/P4-politique-securite.md § 5.
+#
+#   1 lint → 2 test-unit → 3 sast | dependency-scan | secret-scan → 4 build | sbom
+#   → 5 scan-image (+ signature) → 6 test-integration (Keycloak réel + DAST) → 7 deploy-dev | publish-image
 
 name: CI
 
@@ -24,10 +27,15 @@ env:
   NODE_VERSION: "24"
   SEMGREP_IMAGE: semgrep/semgrep:1.189.0
   TRIVY_IMAGE: aquasec/trivy:0.77.0
+  GITLEAKS_VERSION: 8.30.1
   KUBECONFORM_VERSION: v0.8.0
+  COSIGN_VERSION: v3.1.6
+  # Identité attendue de la signature : ce workflow, dans ce dépôt (signature « keyless » Sigstore).
+  SIGNER_IDENTITY_REGEXP: ^https://github\.com/${{ github.repository }}/\.github/workflows/ci\.yml@
+  SIGNER_OIDC_ISSUER: https://token.actions.githubusercontent.com
 
 jobs:
-  # 1. Qualité du code
+  # ---------------------------------------------------------------- 1. Qualité du code
   lint:
     name: lint
     runs-on: ubuntu-latest
@@ -44,7 +52,7 @@ jobs:
       - run: npm ci
       - run: npm run lint
 
-  # 2. Tests unitaires + couverture (seuils : 80 % des lignes, 70 % des branches)
+  # ---------------------------------------------------------------- 2. Tests unitaires (dont 401/403) + couverture
   test-unit:
     name: test-unit
     needs: lint
@@ -61,7 +69,7 @@ jobs:
           cache: npm
           cache-dependency-path: app/annonces/package-lock.json
       - run: npm ci
-      - name: Tests unitaires et couverture
+      - name: Tests unitaires et couverture (seuils 80 % lignes, 70 % branches)
         run: npm run test:unit:ci | tee test-output.txt
       - name: Résumé dans l'onglet du job
         if: always()
@@ -78,14 +86,14 @@ jobs:
           name: junit-unit
           path: app/annonces/reports/junit-unit.xml
 
-  # 3a. Analyse statique de sécurité du code (SAST)
+  # ---------------------------------------------------------------- 3. Sécurité du code, des dépendances et de l'historique
   sast:
     name: sast
     needs: test-unit
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      security-events: write # publication du rapport SARIF dans l'onglet Security
+      security-events: write # publication SARIF dans l'onglet Security
     steps:
       - uses: actions/checkout@v7
       - name: Semgrep (règles JavaScript et Node.js)
@@ -99,7 +107,6 @@ jobs:
           sarif_file: semgrep.sarif
           category: semgrep
 
-  # 3b. Analyse des dépendances (SCA) — même étape du pipeline que le SAST
   dependency-scan:
     name: dependency-scan
     needs: test-unit
@@ -112,13 +119,35 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-      - name: npm audit (bloquant à partir de la sévérité haute)
+      - name: npm audit (bloquant à partir de la gravité haute)
         run: npm audit --omit=dev --audit-level=high
 
-  # 4. Construction de l'image Docker, transmise aux étapes suivantes sous forme d'archive
+  secret-scan:
+    name: secret-scan
+    needs: test-unit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # tout l'historique : un secret supprimé reste dans les anciens commits
+      - name: Gitleaks sur tout l'historique Git
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+            | tar xz gitleaks
+          ./gitleaks git . --redact --verbose --report-format sarif --report-path gitleaks.sarif
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: gitleaks.sarif
+          category: gitleaks
+
+  # ---------------------------------------------------------------- 4. Construction de l'image + SBOM
   build:
     name: build
-    needs: [sast, dependency-scan]
+    needs: [sast, dependency-scan, secret-scan]
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
@@ -140,7 +169,25 @@ jobs:
           path: image.tar
           retention-days: 1
 
-  # 5. Scan de vulnérabilités de l'image (OS + dépendances embarquées)
+  sbom:
+    name: sbom
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - name: SBOM CycloneDX de l'image (inventaire des composants)
+        run: |
+          docker run --rm -v "$PWD:/work" "$TRIVY_IMAGE" image --input /work/image.tar \
+            --format cyclonedx --output /work/sbom.cdx.json
+          echo "Composants inventoriés : $(grep -c '"bom-ref"' sbom.cdx.json)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: sbom
+          path: sbom.cdx.json
+
+  # ---------------------------------------------------------------- 5. Scan de l'image puis signature
   scan-image:
     name: scan-image
     needs: build
@@ -148,34 +195,40 @@ jobs:
     permissions:
       contents: read
       security-events: write
+      id-token: write # jeton OIDC du job : signature Sigstore sans clé à stocker
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: image
-      - name: Trivy — rapport HIGH et CRITICAL (non bloquant)
+      - name: Trivy — rapport HIGH et CRITICAL (SARIF)
         run: |
           docker run --rm -v "$PWD:/work" "$TRIVY_IMAGE" image --input /work/image.tar \
             --severity HIGH,CRITICAL --ignore-unfixed --format sarif --output /work/trivy.sarif
-      - name: Trivy — porte de qualité (bloque sur CRITICAL corrigeable)
+      - name: Trivy — porte de qualité (bloque sur CVE critique ou haute corrigeable)
         run: |
           docker run --rm -v "$PWD:/work" "$TRIVY_IMAGE" image --input /work/image.tar \
-            --severity CRITICAL --ignore-unfixed --exit-code 1
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
       - uses: github/codeql-action/upload-sarif@v4
         if: always()
         with:
           sarif_file: trivy.sarif
           category: trivy
+      - uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+      - name: Signer l'image scannée (cosign keyless, journal de transparence Rekor)
+        run: cosign sign-blob --yes --bundle image.sigstore.json image.tar
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image-signature
+          path: image.sigstore.json
+          retention-days: 1
 
-  # 6. Tests d'intégration : l'image réelle démarrée + un faux serveur OIDC
+  # ---------------------------------------------------------------- 6. Intégration : Keycloak réel, jetons piégés, DAST
   test-integration:
     name: test-integration
     needs: [build, scan-image]
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        shell: bash
-    env:
-      TAG: ${{ needs.build.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -184,42 +237,25 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: image
-      - name: Démarrer le service et le faux serveur OIDC
-        run: |
-          docker load -i image.tar
-          docker build -t mock-oidc "$APP_DIR/test/mock-oidc"
-          docker network create ci
-          docker run -d --name mock-oidc --network ci -p 9000:9000 -e ISSUER=http://mock-oidc:9000 mock-oidc
-          docker run -d --name annonces --network ci -p 8080:8080 \
-            -e OIDC_ISSUER_URL=http://mock-oidc:9000 -e OIDC_AUDIENCE=collector-api \
-            "collector-annonces:${TAG}"
-          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health && exit 0; sleep 1; done
-          docker logs annonces; exit 1
-      - name: Tests d'intégration
-        working-directory: app/annonces
+      - run: docker load -i image.tar
+      - name: Tests d'intégration et DAST (script commun aux deux outils)
         env:
-          BASE_URL: http://localhost:8080
-          OIDC_MOCK_URL: http://localhost:9000
-        run: npm run test:integration
-      - name: Journaux du service en cas d'échec
-        if: failure()
-        run: docker logs annonces
+          IMAGE: collector-annonces:${{ needs.build.outputs.tag }}
+        run: sh "$APP_DIR/test/integration/run.sh"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: junit-integration
-          path: app/annonces/reports/junit-integration.xml
+          name: integration-reports
+          path: |
+            app/annonces/reports/junit-integration.xml
+            app/annonces/reports/zap-report.json
 
-  # 7. Déploiement sur un cluster Kubernetes éphémère (Kind) dans le runner,
-  #    puis publication de l'image dans le registre GHCR (uniquement sur main).
+  # ---------------------------------------------------------------- 7. Déploiement (cluster Kind éphémère)
   deploy-dev:
     name: deploy-dev
     needs: [build, test-integration]
     runs-on: ubuntu-latest
     environment: dev
-    permissions:
-      contents: read
-      packages: write # push vers ghcr.io avec le GITHUB_TOKEN, sans secret à gérer
     env:
       TAG: ${{ needs.build.outputs.tag }}
     steps:
@@ -227,6 +263,25 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: image
+      - uses: actions/download-artifact@v8
+        with:
+          name: image-signature
+      - uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+      - name: N'admettre que l'image signée par ce pipeline
+        run: |
+          cosign verify-blob --bundle image.sigstore.json \
+            --certificate-identity-regexp "$SIGNER_IDENTITY_REGEXP" \
+            --certificate-oidc-issuer "$SIGNER_OIDC_ISSUER" image.tar
+      - name: Valider les manifestes (schéma + règles de sécurité)
+        run: |
+          sed "s#__IMAGE__#collector-annonces:${TAG}#" "$APP_DIR/k8s/ci-deploy.yaml" > deploy.yaml
+          curl -sSfL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" \
+            | tar xz kubeconform
+          ./kubeconform -strict -summary deploy.yaml
+          # non-root, ressources limitées, pas de privilèges : refus si règle HIGH ou CRITICAL enfreinte
+          docker run --rm -v "$PWD:/work" "$TRIVY_IMAGE" config --severity HIGH,CRITICAL --exit-code 1 /work/deploy.yaml
       - run: docker load -i image.tar
       - name: Créer un cluster Kind éphémère
         uses: helm/kind-action@v1.15.2
@@ -235,7 +290,6 @@ jobs:
       - name: Déployer et vérifier le rollout
         run: |
           kind load image-archive image.tar --name collector
-          sed "s#__IMAGE__#collector-annonces:${TAG}#" "$APP_DIR/k8s/ci-deploy.yaml" > deploy.yaml
           kubectl apply -f deploy.yaml
           kubectl -n collector-dev rollout status deployment/annonces --timeout=120s
           kubectl -n collector-dev get pods -o wide
@@ -244,15 +298,40 @@ jobs:
           kubectl -n collector-dev port-forward svc/annonces 8080:80 &
           for i in $(seq 1 20); do curl -fsS http://localhost:8080/health && break; sleep 1; done
           curl -fsS http://localhost:8080/api/annonces | head -c 300; echo
-      - name: Publier l'image sur GHCR (main uniquement)
-        if: github.ref == 'refs/heads/main'
+
+  # Publication dans le registre, uniquement sur main, après tous les contrôles : push, signature, vérification.
+  publish-image:
+    name: publish-image
+    if: github.ref == 'refs/heads/main'
+    needs: [build, deploy-dev]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push vers ghcr.io avec le GITHUB_TOKEN, sans secret à gérer
+      id-token: write
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+      - name: Publier et signer sur GHCR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/collector-annonces"
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker load -i image.tar
           docker tag "collector-annonces:${TAG}" "${IMAGE}:${TAG}"
           docker tag "collector-annonces:${TAG}" "${IMAGE}:latest"
           docker push "${IMAGE}:${TAG}"
           docker push "${IMAGE}:latest"
-          echo "Image publiée : ${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"
+          DIGEST_REF="$(docker inspect --format '{{index .RepoDigests 0}}' "${IMAGE}:${TAG}")"
+          cosign sign --yes "$DIGEST_REF"
+          cosign verify "$DIGEST_REF" \
+            --certificate-identity-regexp "$SIGNER_IDENTITY_REGEXP" \
+            --certificate-oidc-issuer "$SIGNER_OIDC_ISSUER" > /dev/null
+          echo "Image publiée et signée : ${DIGEST_REF}" >> "$GITHUB_STEP_SUMMARY"

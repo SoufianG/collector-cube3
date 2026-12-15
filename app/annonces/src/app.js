@@ -6,10 +6,10 @@ import { ListingStore } from './store.js';
 const listingBody = {
   type: 'object',
   additionalProperties: false,
-  required: ['title', 'description', 'price', 'category'],
+  required: ['title', 'price'],
   properties: {
     title: { type: 'string', minLength: 3, maxLength: 120 },
-    description: { type: 'string', minLength: 10, maxLength: 5000 },
+    description: { type: 'string', maxLength: 5000 },
     price: { type: 'number', exclusiveMinimum: 0, maximum: 100000 },
     shippingCost: { type: 'number', minimum: 0, maximum: 1000 },
     category: { type: 'string', minLength: 2, maxLength: 50 },
@@ -40,6 +40,18 @@ export function buildApp({ config, store = new ListingStore(), verify, logger = 
       (config.authDisabled
         ? undefined
         : createTokenVerifier({ issuerUrl: config.issuerUrl, audience: config.audience })),
+  });
+
+  // En-têtes de sécurité sur toutes les réponses (API JSON : rien ne doit être interprété ni mis en cache).
+  app.addHook('onRequest', async (_request, reply) => {
+    reply.headers({
+      'x-content-type-options': 'nosniff',
+      'cache-control': 'no-store',
+      'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
+      'x-frame-options': 'DENY',
+      'referrer-policy': 'no-referrer',
+      'cross-origin-resource-policy': 'same-origin',
+    });
   });
 
   app.get('/health', async () => ({ status: 'ok' }));

@@ -1,6 +1,9 @@
 # Pipeline CI/CD du Service Annonces — GitLab CI (miroir du dépôt GitHub sur GitLab.com).
-# Mêmes étapes, mêmes noms et mêmes outils que .github/workflows/ci.yml (contrat C4) :
-# lint → test-unit → sast (+ dependency-scan) → build → scan-image → test-integration → deploy-dev
+# Mêmes étapes, mêmes noms et mêmes outils que .github/workflows/ci.yml (contrat C4).
+# Contrôles de sécurité et seuils : docs/livrables/P4-politique-securite.md § 5.
+#
+#   1 lint → 2 test-unit → 3 sast | dependency-scan | secret-scan → 4 build | sbom
+#   → 5 scan-image (+ signature) → 6 test-integration (Keycloak réel + DAST) → 7 deploy-dev | publish-image
 
 stages:
   - lint
@@ -17,8 +20,13 @@ variables:
   DOCKER_IMAGE: docker:29
   SEMGREP_IMAGE: semgrep/semgrep:1.189.0
   TRIVY_IMAGE: aquasec/trivy:0.77.0
+  GITLEAKS_IMAGE: zricethezav/gitleaks:v8.30.1
   KUBECONFORM_VERSION: v0.8.0
+  COSIGN_VERSION: v3.1.6
   TAG: $CI_COMMIT_SHORT_SHA
+  # Identité attendue de la signature : ce fichier .gitlab-ci.yml, dans ce projet (Sigstore keyless).
+  SIGNER_IDENTITY_REGEXP: ^${CI_PROJECT_URL}//\.gitlab-ci\.yml@
+  SIGNER_OIDC_ISSUER: https://gitlab.com
 
 # Pipelines de merge request, ou de branche s'il n'y a pas de MR ouverte (pas de doublon).
 workflow:
@@ -56,6 +64,16 @@ default:
     DOCKER_TLS_VERIFY: "1"
     DOCKER_CERT_PATH: "/certs/client"
 
+# Jeton OIDC du job, lu automatiquement par cosign : signature sans clé à stocker.
+.sigstore:
+  id_tokens:
+    SIGSTORE_ID_TOKEN:
+      aud: sigstore
+
+.install-cosign: &install-cosign
+  - wget -qO /usr/local/bin/cosign "https://github.com/sigstore/cosign/releases/download/${COSIGN_VERSION}/cosign-linux-amd64"
+  - chmod +x /usr/local/bin/cosign
+
 # --- 1. Qualité du code ----------------------------------------------------
 
 lint:
@@ -64,22 +82,21 @@ lint:
   script:
     - npm run lint
 
-# --- 2. Tests unitaires + couverture --------------------------------------
+# --- 2. Tests unitaires (dont 401/403) + couverture -----------------------
 
 test-unit:
   stage: test-unit
   extends: .node
   script:
     - npm run test:unit:ci
-  # Taux de couverture affiché dans le pipeline et la MR.
-  coverage: '/all files\s*\|\s*(\d+(?:\.\d+)?)/'
+  coverage: '/all files\s*\|\s*(\d+(?:\.\d+)?)/' # taux affiché dans le pipeline et la MR
   artifacts:
     when: always
     reports:
-      junit: app/annonces/reports/junit-unit.xml # onglet « Tests » natif dans le pipeline et la MR
+      junit: app/annonces/reports/junit-unit.xml # onglet « Tests » natif
     expire_in: 1 week
 
-# --- 3. Sécurité du code et des dépendances --------------------------------
+# --- 3. Sécurité du code, des dépendances et de l'historique ---------------
 
 sast:
   stage: sast
@@ -102,12 +119,28 @@ dependency-scan:
     - cd "$APP_DIR"
     - npm audit --omit=dev --audit-level=high
 
-# --- 4. Construction de l'image --------------------------------------------
+secret-scan:
+  stage: sast
+  image:
+    name: $GITLEAKS_IMAGE
+    entrypoint: [""]
+  needs: [test-unit]
+  variables:
+    GIT_DEPTH: 0 # tout l'historique : un secret supprimé reste dans les anciens commits
+  script:
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
+    - gitleaks git . --redact --verbose --report-format json --report-path gitleaks-report.json
+  artifacts:
+    when: always
+    paths: [gitleaks-report.json]
+    expire_in: 1 week
+
+# --- 4. Construction de l'image + SBOM -------------------------------------
 
 build:
   stage: build
   extends: .docker
-  needs: [sast, dependency-scan]
+  needs: [sast, dependency-scan, secret-scan]
   script:
     - docker build
       --label org.opencontainers.image.source="$CI_PROJECT_URL"
@@ -119,10 +152,27 @@ build:
     paths: [image.tar]
     expire_in: 1 day
 
-# --- 5. Scan de vulnérabilités de l'image ----------------------------------
+sbom:
+  stage: build
+  image:
+    name: $TRIVY_IMAGE
+    entrypoint: [""]
+  needs: [build]
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - trivy image --input image.tar --format cyclonedx --output sbom.cdx.json
+  artifacts:
+    paths: [sbom.cdx.json]
+    reports:
+      cyclonedx: sbom.cdx.json
+    expire_in: 1 week
+
+# --- 5. Scan de l'image puis signature -------------------------------------
 
 scan-image:
   stage: scan-image
+  extends: .sigstore
   image:
     name: $TRIVY_IMAGE
     entrypoint: [""]
@@ -130,17 +180,20 @@ scan-image:
   variables:
     GIT_STRATEGY: none # seule l'archive de l'image est nécessaire
   script:
-    # Rapport complet HIGH et CRITICAL (non bloquant), conservé en artefact
+    # Rapport HIGH et CRITICAL, conservé en artefact
     - trivy image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed
       --format json --output trivy-report.json
-    # Porte de qualité : bloque sur une CVE CRITICAL qui a un correctif
-    - trivy image --input image.tar --severity CRITICAL --ignore-unfixed --exit-code 1
+    # Porte de qualité : bloque sur une CVE critique ou haute qui a un correctif
+    - trivy image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1
+    # Signature de l'image scannée (cosign keyless, journal de transparence Rekor)
+    - *install-cosign
+    - cosign sign-blob --yes --bundle image.sigstore.json image.tar
   artifacts:
     when: always
-    paths: [trivy-report.json]
+    paths: [trivy-report.json, image.sigstore.json]
     expire_in: 1 week
 
-# --- 6. Tests d'intégration ------------------------------------------------
+# --- 6. Intégration : Keycloak réel, jetons piégés, DAST -------------------
 
 test-integration:
   stage: test-integration
@@ -150,52 +203,60 @@ test-integration:
     - apk add --no-cache nodejs npm curl
   script:
     - docker load -i image.tar
-    - docker build -t mock-oidc "$APP_DIR/test/mock-oidc"
-    - docker network create ci
-    - docker run -d --name mock-oidc --network ci -p 9000:9000 -e ISSUER=http://mock-oidc:9000 mock-oidc
-    - docker run -d --name annonces --network ci -p 8080:8080
-      -e OIDC_ISSUER_URL=http://mock-oidc:9000 -e OIDC_AUDIENCE=collector-api
-      "collector-annonces:$TAG"
-    # Les conteneurs tournent dans le service dind : on les joint via l'hôte « docker ».
-    - for i in $(seq 1 30); do curl -fsS http://docker:8080/health && break; sleep 1; done
-    - cd "$APP_DIR"
-    - BASE_URL=http://docker:8080 OIDC_MOCK_URL=http://docker:9000 npm run test:integration
-  after_script:
-    - docker logs annonces || true
+    # Même script que GitHub ; les conteneurs tournent dans le service dind, joignable sous le nom « docker ».
+    - IMAGE="collector-annonces:$TAG" DOCKER_ADDR=docker sh "$APP_DIR/test/integration/run.sh"
   artifacts:
     when: always
+    paths: [app/annonces/reports/zap-report.json]
     reports:
       junit: app/annonces/reports/junit-integration.xml
     expire_in: 1 week
 
 # --- 7. Déploiement --------------------------------------------------------
 # Sur les runners partagés de GitLab.com, un cluster Kind dans Docker-in-Docker est fragile
-# (réseau imbriqué). On valide donc les manifestes avec kubeconform, et l'image est publiée
-# dans le registre intégré de GitLab sur la branche par défaut. Le déploiement réel vers
-# le cluster de démo (P3) se ferait avec l'agent GitLab pour Kubernetes.
+# (réseau imbriqué) : on vérifie la signature et on valide les manifestes. Le déploiement réel
+# vers le cluster de démo (P3) se ferait avec l'agent GitLab pour Kubernetes.
 
 deploy-dev:
   stage: deploy-dev
-  extends: .docker
-  needs: [build, test-integration]
+  image:
+    name: $TRIVY_IMAGE
+    entrypoint: [""]
+  needs: [build, scan-image, test-integration]
   environment:
     name: dev
   script:
+    # N'admettre que l'image signée par ce pipeline
+    - *install-cosign
+    - cosign verify-blob --bundle image.sigstore.json
+      --certificate-identity-regexp "$SIGNER_IDENTITY_REGEXP"
+      --certificate-oidc-issuer "$SIGNER_OIDC_ISSUER" image.tar
+    # Valider les manifestes : schéma, puis règles de sécurité (non-root, ressources, privilèges)
+    - sed "s#__IMAGE__#$CI_REGISTRY_IMAGE/collector-annonces:$TAG#" "$APP_DIR/k8s/ci-deploy.yaml" > deploy.yaml
     - wget -qO- "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
       | tar xz -C /usr/local/bin kubeconform
-    - sed "s#__IMAGE__#$CI_REGISTRY_IMAGE/collector-annonces:$TAG#" "$APP_DIR/k8s/ci-deploy.yaml" > deploy.yaml
     - kubeconform -strict -summary deploy.yaml
-    - |
-      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
-        docker load -i image.tar
-        echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
-        docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
-        docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:latest"
-        docker push "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
-        docker push "$CI_REGISTRY_IMAGE/collector-annonces:latest"
-      else
-        echo "Branche hors $CI_DEFAULT_BRANCH : manifestes validés, image non publiée."
-      fi
+    - trivy config --severity HIGH,CRITICAL --exit-code 1 deploy.yaml
   artifacts:
     paths: [deploy.yaml]
     expire_in: 1 week
+
+# Publication dans le registre intégré, uniquement sur la branche par défaut : push, signature, vérification.
+publish-image:
+  stage: deploy-dev
+  extends: [.docker, .sigstore]
+  needs: [build, deploy-dev]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    - *install-cosign
+    - docker load -i image.tar
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+    - docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
+    - docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:latest"
+    - docker push "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
+    - docker push "$CI_REGISTRY_IMAGE/collector-annonces:latest"
+    - DIGEST_REF="$(docker inspect --format '{{index .RepoDigests 0}}' "$CI_REGISTRY_IMAGE/collector-annonces:$TAG")"
+    - cosign sign --yes "$DIGEST_REF"
+    - cosign verify "$DIGEST_REF" --certificate-identity-regexp "$SIGNER_IDENTITY_REGEXP"
+      --certificate-oidc-issuer "$SIGNER_OIDC_ISSUER" > /dev/null

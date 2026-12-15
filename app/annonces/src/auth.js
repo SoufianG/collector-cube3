@@ -3,35 +3,30 @@ import { createRemoteJWKSet, jwtVerify } from 'jose';
 // Vérification des jetons JWT émis par le serveur d'autorisation (contrat C2).
 // Le service ne connaît que OIDC_ISSUER_URL : il découvre les clés publiques (JWKS)
 // via /.well-known/openid-configuration. On passe donc de Keycloak à Auth0 sans toucher au code.
+//
+// Vérifications, dans l'ordre fixé par C2 :
+//   1. signature RS256 avec la clé du JWKS désignée par le « kid » (JWKS rechargé si kid inconnu)
+//   2. « iss » ÉGAL à OIDC_ISSUER_URL
+//   3. « aud » contient OIDC_AUDIENCE
+//   4. « exp » non dépassé
+//   5. rôle présent dans le claim https://collector.shop/roles
+
+export const ROLES_CLAIM = 'https://collector.shop/roles';
 
 export class AuthError extends Error {
-  constructor(statusCode, message) {
-    super(message);
+  constructor(statusCode, message, options) {
+    super(message, options);
     this.statusCode = statusCode;
   }
 }
 
-const ROLE_CLAIM_SUFFIX = '/roles';
-
-/**
- * Extrait les rôles d'un jeton, quel que soit le fournisseur :
- * - Keycloak : realm_access.roles
- * - Auth0 : claim personnalisé avec espace de noms (ex. https://collector.shop/roles)
- * - générique : roles
- */
+/** Rôles du jeton : uniquement le claim commun à Keycloak et Auth0 (contrat C2). */
 export function extractRoles(payload) {
-  const roles = new Set();
-  const add = (value) => Array.isArray(value) && value.forEach((r) => typeof r === 'string' && roles.add(r));
-
-  add(payload?.realm_access?.roles);
-  add(payload?.roles);
-  for (const [key, value] of Object.entries(payload ?? {})) {
-    if (key.endsWith(ROLE_CLAIM_SUFFIX)) add(value);
-  }
-  return [...roles];
+  const value = payload?.[ROLES_CLAIM];
+  return Array.isArray(value) ? value.filter((r) => typeof r === 'string') : [];
 }
 
-export function createTokenVerifier({ issuerUrl, audience, fetchImpl = fetch }) {
+export function createTokenVerifier({ issuerUrl, audience, fetchImpl = fetch, jwksCooldownMs = 30_000 }) {
   let discoveryPromise;
 
   function discover() {
@@ -42,7 +37,13 @@ export function createTokenVerifier({ issuerUrl, audience, fetchImpl = fetch }) 
           if (!res.ok) throw new Error(`découverte OIDC impossible (${res.status})`);
           const doc = await res.json();
           if (!doc.issuer || !doc.jwks_uri) throw new Error('document de découverte OIDC incomplet');
-          return { issuer: doc.issuer, jwks: createRemoteJWKSet(new URL(doc.jwks_uri)) };
+          // Un émetteur qui annonce un autre nom que celui configuré est une erreur de configuration.
+          if (doc.issuer !== issuerUrl) {
+            throw new Error(`émetteur annoncé « ${doc.issuer} » différent de OIDC_ISSUER_URL « ${issuerUrl} »`);
+          }
+          // jose recharge le JWKS quand le kid est inconnu (rotation des clés),
+          // au plus une fois par période de cooldown pour ne pas se faire inonder.
+          return createRemoteJWKSet(new URL(doc.jwks_uri), { cooldownDuration: jwksCooldownMs });
         })
         .catch((err) => {
           discoveryPromise = undefined; // on réessaiera au prochain appel
@@ -53,17 +54,18 @@ export function createTokenVerifier({ issuerUrl, audience, fetchImpl = fetch }) 
   }
 
   return async function verify(token) {
-    let discovery;
+    let jwks;
     try {
-      discovery = await discover();
+      jwks = await discover();
     } catch (err) {
-      throw new AuthError(503, `serveur d'autorisation injoignable : ${err.message}`);
+      throw new AuthError(503, "serveur d'autorisation indisponible", { cause: err });
     }
     try {
-      const { payload } = await jwtVerify(token, discovery.jwks, {
-        issuer: discovery.issuer,
+      const { payload } = await jwtVerify(token, jwks, {
+        algorithms: ['RS256'], // refuse « none », HS256 (confusion de clé) et tout autre algorithme
+        issuer: issuerUrl,
         audience,
-        algorithms: ['RS256'],
+        clockTolerance: 30,
       });
       return payload;
     } catch {
@@ -105,6 +107,7 @@ export function createAuth({ authDisabled, verify }) {
       } catch (err) {
         if (err instanceof AuthError) {
           if (err.statusCode === 401) reply.header('WWW-Authenticate', 'Bearer realm="collector"');
+          if (err.statusCode === 503) request.log.error({ cause: err.cause?.message }, err.message);
           return reply.code(err.statusCode).send({ error: err.message });
         }
         throw err;

@@ -10,7 +10,7 @@ Palette, légende et règles : `docs/CONVENTIONS.md` § 2. Schémas **faits mais
 | Schéma | Partie | Lien de l'artefact | Export |
 |---|---|---|---|
 | Cycle de vie DevSecOps | P1 | [Tableau blanc](https://claude.ai/artifact/Q1NhXP8tFpiL1SwimTRKCd) | `export/P1-cycle-devsecops.png` |
-| Métiers et interactions | P1 | | `export/P1-metiers.png` |
+| Métiers et interactions | P1 | source `sources/P1-metiers.mmd` (Mermaid, affiché par GitHub) ; version slide dans le support | `export/P1-metiers.png` |
 | Pipeline et types de tests | P2 | https://claude.ai/artifact/E259Qsj7YEba1UUh8xDyiN | `export/P2-pipeline-tests.png` (source : `sources/P2-pipeline-tests.svg`) |
 | Architecture physique | P3 | [tableau blanc](https://claude.ai/artifact/AhVo4sPc5mfA5xBw4a4Gqm) · source `sources/P3-architecture-physique.svg` | `export/P3-architecture-physique.png` |
 | Architecture interne Kubernetes | P3 | [tableau blanc](https://claude.ai/artifact/VuFZc8JV3pgtM4RthWHYDw) | `export/P3-kubernetes.png` (export du tableau blanc) |

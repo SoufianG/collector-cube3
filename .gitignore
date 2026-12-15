@@ -1,0 +1,29 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kubeconfig*
+**/secrets/
+# OS / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Build
+node_modules/
+target/
+bin/
+obj/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+coverage/
+# Draw.io backups
+*.drawio.bkp
+*.drawio.dtmp
+# Office temp
+~$*

@@ -1,0 +1,44 @@
+# Planning — 5 jours de travail + 1 jour de soutenance
+
+> Chaque agent met à jour la ligne de sa partie à la fin d'une session (✅ fait · 🟡 en cours · ⬜ à faire · 🔴 bloqué).
+
+## J1 — Lancement (à 4)
+
+**Réunion de cadrage, 1 h, tous ensemble :**
+- [ ] Attribuer P1, P2, P3 et P4 (compléter le tableau du `README.md`)
+- [ ] Valider ou modifier D-002 à D-007 dans `DECISIONS.md` → statut ACTÉE
+- [ ] Valider la liste des composants dans `CONVENTIONS.md`
+- [ ] Valider les contrats de `INTERFACES.md`
+- [ ] Inviter tout le monde sur le dépôt ; créer les Issues de départ
+
+Ensuite, travail en parallèle (chacun avec son agent).
+
+## J2 — Processus, métiers, schéma logique
+## J3 — Choix des 2 CI/CD et des 2 technos, début des démos
+## J4 — Suite des démos
+## J5 — Finalisation des démos et des schémas, ébauche de la sécurité
+- **Midi : chaque partie livre ses slides et schémas à P1** (C5)
+- Après-midi : assemblage de la démo enchaînée, **répétition chronométrée n° 1**, enregistrement des vidéos de secours
+
+## J6 — Soutenance
+- Répétition n° 2 le matin, vérification du matériel (cluster démarré, onglets ouverts, comptes connectés)
+- 20 min de présentation + 15 min de questions
+
+## Avancement
+
+| Partie | J1 | J2 | J3 | J4 | J5 | Notes |
+|---|---|---|---|---|---|---|
+| P1 Processus et qualité | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P2 CI/CD et tests | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P3 Architecture et orchestration | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P4 Sécurité | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+
+## Dépendances à surveiller
+
+| Qui attend | Quoi | De qui | Contournement en attendant |
+|---|---|---|---|
+| Tous | Liste des composants | P3 (cadrage J1) | Figée au cadrage |
+| P2, P4 | Attributs qualité | P1 (cadrage J1) | Figés au cadrage |
+| P1 | Étapes du pipeline et contrôles de sécurité | P2, P4 | Squelette avec les étapes de C4 |
+| Démo enchaînée | Cluster opérationnel | P3 | Chaque démo tourne aussi en local (Docker) |
+| Démo enchaînée | Pipeline qui déploie | P2 | Étape `deploy-dev` simulée |

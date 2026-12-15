@@ -1,0 +1,30 @@
+{
+  "name": "collector-annonces",
+  "version": "1.0.0",
+  "description": "Service Annonces de Collector.shop (service de démo du projet Cube 3, contrat C1)",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "lint": "eslint .",
+    "test:unit": "node --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-lines=80 --test-coverage-branches=70 \"test/unit/**/*.test.js\"",
+    "pretest:unit:ci": "node -e \"require('node:fs').mkdirSync('reports',{recursive:true})\"",
+    "test:unit:ci": "node --test --experimental-test-coverage --test-coverage-include=src/** --test-coverage-lines=80 --test-coverage-branches=70 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit-unit.xml \"test/unit/**/*.test.js\"",
+    "pretest:integration": "node -e \"require('node:fs').mkdirSync('reports',{recursive:true})\"",
+    "test:integration": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=reports/junit-integration.xml \"test/integration/**/*.test.js\"",
+    "mock-oidc": "node test/mock-oidc/server.js"
+  },
+  "dependencies": {
+    "fastify": "^5.12.9",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0"
+  }
+}

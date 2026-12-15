@@ -1,15 +1,15 @@
 
 1. Catalogue public, sans jeton (F5)
-→ HTTP 200  [{"id":1,"titre":"Cassette Walkman 1984","prix":35,"vendeur":"demo"}]
+→ HTTP 200  [{"id":"e77c50ff-7400-40f5-93a0-74af27adea45","title":"Baskets Nike Air Max 1 « Patta » édition limitée","description":"Pointure 42, portées deux fois, boîte d’origine.","price":450,"shippingC
 
 2. Publier une annonce sans jeton
-→ HTTP 401  {"error":"jeton absent"}
+→ HTTP 401  {"error":"jeton Bearer manquant"}
 
 3. alice (acheteur) publie une annonce
-→ HTTP 403  {"error":"rôle \"vendeur\" requis, rôles du jeton : [\"default-roles-collector\",\"acheteur\",\"offline_access\",\"uma_authorization\"]"}
+→ HTTP 403  {"error":"rôle « vendeur » requis"}
 
 4. bob (acheteur + vendeur) publie une annonce
-→ HTTP 201  {"titre":"Figurine Boba Fett 1979","prix":250,"id":2,"vendeur":"88fed069-f1f4-4a58-a980-b2515fcacf84"}
+→ HTTP 201  {"id":"80e51417-38c1-4d40-b952-96de9cc34fd3","title":"Figurine Boba Fett 1979","description":"","price":250,"shippingCost":0,"category":"non-classe","seller":"bob","status":"published","createdAt":"20
 
 5. Jeton de bob décodé (keycloak)
 {
@@ -20,7 +20,7 @@
   ],
   "sub": "88fed069-f1f4-4a58-a980-b2515fcacf84",
   "azp": "collector-web",
-  "exp": "2026-12-15T10:01:12Z",
+  "exp": "2026-12-15T11:52:41Z",
   "roles": [
     "default-roles-collector",
     "acheteur",

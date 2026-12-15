@@ -49,7 +49,7 @@ function requireRole(claims, role) {
   if (!roles.includes(role)) throw new HttpError(403, `rôle "${role}" requis, rôles du jeton : ${JSON.stringify(roles)}`);
 }
 
-const annonces = [{ id: 1, titre: 'Cassette Walkman 1984', prix: 35, vendeur: 'demo' }];
+const annonces = [{ id: 1, title: 'Cassette Walkman 1984', price: 35, seller: 'demo' }];
 let nextId = 2;
 const send = (res, status, body) => { res.writeHead(status, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(body)); };
 const readBody = req => new Promise(r => { let d = ''; req.on('data', c => (d += c)); req.on('end', () => r(d)); });
@@ -61,7 +61,12 @@ http.createServer(async (req, res) => {
     if (req.method === 'GET' && url.pathname === '/api/annonces') return send(res, 200, annonces);
     if (req.method === 'POST' && url.pathname === '/api/annonces') {
       const c = await verify(req.headers.authorization); requireRole(c, 'vendeur');
-      const a = { ...JSON.parse((await readBody(req)) || '{}'), id: nextId++, vendeur: c.sub };
+      // Corps du POST : contrat C1 (title 3-120 car., price > 0 obligatoires ; champs inconnus ignorés)
+      let b; try { b = JSON.parse((await readBody(req)) || '{}'); } catch { return send(res, 400, { error: 'JSON invalide' }); }
+      const okTitle = typeof b.title === 'string' && b.title.length >= 3 && b.title.length <= 120;
+      const okPrice = typeof b.price === 'number' && b.price > 0;
+      if (!okTitle || !okPrice) return send(res, 400, { error: 'title (3 à 120 car.) et price (> 0) obligatoires' });
+      const a = { id: nextId++, title: b.title, price: b.price, seller: c.sub };
       annonces.push(a); return send(res, 201, a);
     }
     const del = /^\/api\/annonces\/(\d+)$/.exec(url.pathname);

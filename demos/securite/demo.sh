@@ -81,7 +81,7 @@ case "$cmd" in
     t="$(get_token "$provider" "${3:-bob}")"
     echo "$t"; bold "Claims utiles"; decode "$t" ;;
   scenario)
-    body='{"titre":"Figurine Boba Fett 1979","prix":250}'
+    body='{"title":"Figurine Boba Fett 1979","price":250}'
     bold "1. Catalogue public, sans jeton (F5)";          call GET  /api/annonces
     bold "2. Publier une annonce sans jeton";             call POST /api/annonces "" "$body"
     bold "3. alice (acheteur) publie une annonce";        call POST /api/annonces "$(get_token "$provider" alice)" "$body"

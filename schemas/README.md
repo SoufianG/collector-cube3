@@ -9,7 +9,7 @@ Palette, légende et règles : `docs/CONVENTIONS.md` § 2. Schémas **faits mais
 
 | Schéma | Partie | Lien de l'artefact | Export |
 |---|---|---|---|
-| Cycle de vie DevSecOps | P1 | | `export/P1-cycle-devsecops.png` |
+| Cycle de vie DevSecOps | P1 | [Tableau blanc](https://claude.ai/artifact/Q1NhXP8tFpiL1SwimTRKCd) | `export/P1-cycle-devsecops.png` |
 | Métiers et interactions | P1 | | `export/P1-metiers.png` |
 | Pipeline et types de tests | P2 | | `export/P2-pipeline-tests.png` |
 | Architecture physique | P3 | | `export/P3-architecture-physique.png` |

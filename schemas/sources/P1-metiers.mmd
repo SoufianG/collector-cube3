@@ -1,0 +1,35 @@
+%% P1 — Métiers de Collector.shop et leurs interactions (palette : docs/CONVENTIONS.md § 2)
+flowchart LR
+  PO["Product Owner (MOA)<br/>un dirigeant"]
+  UX["UX/UI designer<br/>accessibilité, i18n"]
+  DPO["DPO<br/>RGPD"]
+  LEAD["Lead developer<br/>architecte"]
+  DEV["Développeurs<br/>back et front"]
+  OPS["DevOps / SRE<br/>pipeline, cluster, supervision"]
+  SEC["Référent sécurité"]
+  QA["QA / testeur"]
+  SUP["Modération et support"]
+
+  PO -- "user stories, critères d'acceptation" --> LEAD
+  PO -- "user stories" --> DEV
+  UX -- "maquettes accessibles" --> DEV
+  DPO -- "exigences RGPD" --> PO
+  DPO -- "exigences RGPD" --> SEC
+  SEC -- "règles et seuils bloquants" --> OPS
+  SEC -- "règles de code sécurisé" --> LEAD
+  LEAD -- "décisions, revue de PR" --> DEV
+  DEV -- "PR relue → pipeline" --> OPS
+  OPS -- "résultats du pipeline, métriques" --> DEV
+  QA -- "tests d'acceptation et de charge" --> PO
+  PO -- "go de mise en production" --> OPS
+  OPS -- "alertes, incidents" --> SEC
+  SUP -- "retours utilisateurs, fraudes" --> PO
+
+  classDef moa fill:#DAE8FC,stroke:#6C8EBF;
+  classDef moe fill:#D5E8D4,stroke:#82B366;
+  classDef ops fill:#E1D5E7,stroke:#9673A6;
+  classDef sec fill:#F8CECC,stroke:#B85450;
+  class PO,UX,SUP moa;
+  class LEAD,DEV,QA moe;
+  class OPS ops;
+  class SEC,DPO sec;

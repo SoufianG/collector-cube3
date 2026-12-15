@@ -19,7 +19,7 @@ Nous n'en retenons pas neuf : nous retenons celles qui découlent **directement 
 |---|---|---|---|---|
 | 1 | **Sécurité** | Security | L'application porte des transactions financières et des données personnelles. | Vulnérabilités critiques ou hautes ouvertes = 0 |
 | 2 | **Fiabilité / disponibilité** | Reliability | Chaque minute d'indisponibilité est une vente et une commission perdues, et la confiance des collectionneurs est la base du modèle. | Disponibilité mensuelle ≥ 99,5 % |
-| 3 | **Maintenabilité / évolutivité** | Maintainability + Flexibility | La direction veut ajouter vite des fonctionnalités (enchères, live, bot…) avec une petite équipe. | Note de maintenabilité A et couverture ≥ 70 % sur le nouveau code |
+| 3 | **Maintenabilité / évolutivité** | Maintainability + Flexibility | La direction veut ajouter vite des fonctionnalités (enchères, live, bot…) avec une petite équipe. | Note de maintenabilité A et couverture ≥ 80 % des lignes |
 | 4 | **Performance** | Performance efficiency | Le trafic arrive par pics, autour des salons et des nouveautés. | Temps de réponse p95 < 500 ms en charge cible |
 | 5 | **Utilisabilité** (accessibilité et internationalisation) | Interaction capability | L'accessibilité et l'internationalisation sont exigées explicitement (F14), pour un public non technicien. | Score d'accessibilité ≥ 90 et 0 erreur bloquante WCAG 2.1 AA |
 
@@ -86,7 +86,7 @@ Nous n'en retenons pas neuf : nous retenons celles qui découlent **directement 
 | Indicateur | Cible | Mesuré par |
 |---|---|---|
 | Note de maintenabilité (ratio de dette technique) | **A**, soit une dette inférieure à 5 % du temps de développement | Analyse statique de la qualité, étape `lint` |
-| Couverture de tests sur le nouveau code | **≥ 70 %** | Étape `test-unit` |
+| Couverture de tests (lignes / branches) | **≥ 80 % / ≥ 70 %**, seuils bloquants appliqués par le pipeline | Étape `test-unit` |
 | Code dupliqué sur le nouveau code | **< 3 %** | Analyse statique |
 | Délai entre un commit et sa mise en production (indicateur DORA) | **< 1 jour** | Historique du pipeline |
 

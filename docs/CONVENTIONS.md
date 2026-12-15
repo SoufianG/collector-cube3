@@ -31,8 +31,9 @@ Systèmes externes : prestataire de paiement, service d'envoi d'e-mails, sites p
 
 ## 2. Schémas
 
-- **Outil** : draw.io (diagrams.net), fichiers `.drawio` dans `schemas/sources/`. Mermaid accepté pour les schémas simples.
-- **Nom de fichier** : `PX-sujet.drawio` → export `schemas/export/PX-sujet.png`.
+- **Outil** : **artefacts Claude** (D-007). Chaque schéma est un artefact ; sa source (Mermaid `.mmd`, `.svg` ou `.html`) est copiée dans `schemas/sources/` et son lien est ajouté à l'index de `schemas/README.md`.
+- **Nom de fichier** : `PX-sujet.<mmd|svg|html>` → export `schemas/export/PX-sujet.png` (ou `.svg`).
+- Quand tu demandes un schéma à Claude, donne-lui ce paragraphe et la palette ci-dessous pour garder un style identique entre les 4 parties.
 - **Palette** (identique pour tous) :
 
 | Élément | Couleur de fond | Bordure |

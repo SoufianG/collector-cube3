@@ -1,5 +1,7 @@
 # Plan minuté de la soutenance (20 min)
 
+**Support :** artefact Claude Slides — lien : _à compléter par P1_
+
 | Temps | Séquence | Qui | Critère de la grille |
 |---|---|---|---|
 | 0:00–1:30 | Organisation du groupe (rôles, outils, dépôt, agents Claude Code) | P1 | Organisation (1) |

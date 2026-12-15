@@ -1,6 +1,6 @@
 # P4 — Sécurité : 2 serveurs d'autorisation et politique de sécurité
 
-**Responsable :** _à attribuer_ · **Points visés :** 5/20 (démo comparative de 2 solutions techniques 3 · politique de sécurité 2)
+**Responsable :** Aurore Bertrand · **Points visés :** 5/20 (démo comparative de 2 solutions techniques 3 · politique de sécurité 2)
 
 ## Livrables
 

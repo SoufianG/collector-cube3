@@ -1,6 +1,6 @@
 # P2 — CI/CD (2 solutions) et tests
 
-**Responsable :** _à attribuer_ · **Points visés :** 5/20 (démo comparative CI/CD 3 · tests dans le pipeline 2)
+**Responsable :** Ethan Stevenin · **Points visés :** 5/20 (démo comparative CI/CD 3 · tests dans le pipeline 2)
 
 ## Livrables
 
@@ -10,7 +10,7 @@
 | 2 | Pipeline **GitHub Actions** (étapes C4) | `.github/workflows/ci.yml` |
 | 3 | Pipeline **GitLab CI** équivalent (mêmes étapes) | `.gitlab-ci.yml` + miroir du dépôt sur GitLab.com |
 | 4 | **Comparaison** forces / faiblesses / limites / verdict pour Collector (hébergement, runners, coût, sécurité des secrets, registre intégré, scans natifs, courbe d'apprentissage, écosystème…) | `docs/livrables/P2-comparaison-cicd.md` |
-| 5 | **Types de tests** et leur place dans le pipeline, reliés aux attributs qualité (unitaires, intégration, SAST, scan de dépendances et d'image, end-to-end, charge et performance, DAST, accessibilité) | `docs/livrables/P2-tests.md` + `schemas/sources/P2-pipeline-tests.drawio` |
+| 5 | **Types de tests** et leur place dans le pipeline, reliés aux attributs qualité (unitaires, intégration, SAST, scan de dépendances et d'image, end-to-end, charge et performance, DAST, accessibilité) | `docs/livrables/P2-tests.md` + `schemas/sources/P2-pipeline-tests` (artefact Claude, voir `schemas/README.md`) |
 | 6 | **Script de démo** minuté (environ 4 min) + plan B | `demos/cicd/README.md` |
 | 7 | Slides | `presentation/slides/P2.md` |
 

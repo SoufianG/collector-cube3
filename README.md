@@ -11,10 +11,10 @@ Démos obligatoires : **2 solutions CI/CD** et **2 technologies** pour réaliser
 
 | Partie | Responsable | Contenu | Points de la grille |
 |---|---|---|---|
-| P1 — Processus et qualité | _à attribuer_ | Attributs qualité, cycle DevSecOps, métiers, organisation et retour d'expérience, assemblage du PPT | 1 + 2 + 1 + 1 + 1 |
-| P2 — CI/CD et tests | _à attribuer_ | Démo comparative de 2 outils CI/CD, types de tests dans le pipeline | 3 + 2 |
-| P3 — Architecture et orchestration | _à attribuer_ | Architecture physique, schéma interne Kubernetes, cluster local des démos | 2 + 2 |
-| P4 — Sécurité | _à attribuer_ | Démo comparative de 2 serveurs d'autorisation, politique de sécurité | 3 + 2 |
+| P1 — Processus et qualité | Soufian Garaoui | Attributs qualité, cycle DevSecOps, métiers, organisation et retour d'expérience, assemblage du support | 1 + 2 + 1 + 1 + 1 |
+| P2 — CI/CD et tests | Ethan Stevenin | Démo comparative de 2 outils CI/CD, types de tests dans le pipeline | 3 + 2 |
+| P3 — Architecture et orchestration | Clément Netange | Architecture physique, schéma interne Kubernetes, cluster local des démos | 2 + 2 |
+| P4 — Sécurité | Aurore Bertrand | Démo comparative de 2 serveurs d'autorisation, politique de sécurité | 3 + 2 |
 
 Les fiches détaillées sont dans [`parties/`](parties/).
 

@@ -5,11 +5,12 @@
 ## J1 — Lancement (à 4)
 
 **Réunion de cadrage, 1 h, tous ensemble :**
-- [ ] Attribuer P1, P2, P3 et P4 (compléter le tableau du `README.md`)
-- [ ] Valider ou modifier D-002 à D-007 dans `DECISIONS.md` → statut ACTÉE
+- [x] Attribuer P1, P2, P3 et P4 (compléter le tableau du `README.md`)
+- [x] Valider ou modifier D-002 à D-007 dans `DECISIONS.md` → statut ACTÉE
 - [ ] Valider la liste des composants dans `CONVENTIONS.md`
 - [ ] Valider les contrats de `INTERFACES.md`
-- [ ] Inviter tout le monde sur le dépôt ; créer les Issues de départ
+- [x] Inviter tout le monde sur le dépôt
+- [ ] Créer les Issues de départ
 
 Ensuite, travail en parallèle (chacun avec son agent).
 
@@ -28,10 +29,10 @@ Ensuite, travail en parallèle (chacun avec son agent).
 
 | Partie | J1 | J2 | J3 | J4 | J5 | Notes |
 |---|---|---|---|---|---|---|
-| P1 Processus et qualité | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| P2 CI/CD et tests | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| P3 Architecture et orchestration | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| P4 Sécurité | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P1 Processus et qualité (Soufian) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P2 CI/CD et tests (Ethan) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P3 Architecture et orchestration (Clément) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P4 Sécurité (Aurore) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
 
 ## Dépendances à surveiller
 

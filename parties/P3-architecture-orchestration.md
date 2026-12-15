@@ -1,6 +1,6 @@
 # P3 — Architecture physique et orchestration
 
-**Responsable :** _à attribuer_ · **Points visés :** 4/20 (architecture physique 2 · environnement managé 2)
+**Responsable :** Clément Netange · **Points visés :** 4/20 (architecture physique 2 · environnement managé 2)
 **Rôle transversal :** fournit la plateforme (cluster) sur laquelle tournent les démos.
 
 ## Livrables
@@ -8,9 +8,9 @@
 | # | Livrable | Fichier |
 |---|---|---|
 | 1 | Liste des composants à valider au cadrage J1 (départ : `docs/CONVENTIONS.md` § 1) | PR sur `CONVENTIONS.md` |
-| 2 | **Schéma de l'architecture physique** : composants, regroupement en services, interactions synchrones et asynchrones, bases de données, bus d'événements, systèmes externes. **Aucune technologie** sur ce schéma. | `schemas/sources/P3-architecture-physique.drawio` |
+| 2 | **Schéma de l'architecture physique** : composants, regroupement en services, interactions synchrones et asynchrones, bases de données, bus d'événements, systèmes externes. **Aucune technologie** sur ce schéma. | `schemas/sources/P3-architecture-physique` (artefact Claude, voir `schemas/README.md`) |
 | 3 | Texte : **responsabilité de chaque composant** + justification du découpage par les exigences | `docs/livrables/P3-architecture.md` |
-| 4 | Schéma de l'**architecture interne de Kubernetes** : control plane (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, cloud-controller-manager), worker nodes (kubelet, kube-proxy, container runtime), plus Pods, Services, Ingress, namespaces, appliqués à Collector | `schemas/sources/P3-kubernetes.drawio` + `docs/livrables/P3-kubernetes.md` |
+| 4 | Schéma de l'**architecture interne de Kubernetes** : control plane (kube-apiserver, etcd, kube-scheduler, kube-controller-manager, cloud-controller-manager), worker nodes (kubelet, kube-proxy, container runtime), plus Pods, Services, Ingress, namespaces, appliqués à Collector | `schemas/sources/P3-kubernetes` (artefact Claude, voir `schemas/README.md`) + `docs/livrables/P3-kubernetes.md` |
 | 5 | **Cluster local** reproductible (Minikube), namespaces, Ingress, manifestes du service Annonces et de Keycloak (contrat C3) | `k8s/` + `k8s/README.md` |
 | 6 | Slides + court passage de démo : `kubectl get pods -A`, montrer le control plane, supprimer un pod pour montrer l'auto-réparation, `kubectl scale` | `presentation/slides/P3.md` |
 

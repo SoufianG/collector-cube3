@@ -12,38 +12,45 @@
 - **Raison :** charge équilibrée d'après la grille (environ 4 à 5 points chacun) ; chacun présente une démo ou un schéma, ce qui sert la note individuelle.
 
 ## D-002 — Les 2 solutions CI/CD comparées
-- **Statut :** PROPOSÉE
-- **Proposition :** **GitHub Actions** vs **GitLab CI**.
-- **Raison :** même logique (pipeline déclaratif en YAML), donc comparaison directe sur le même service ; le dépôt est sur GitHub, et GitLab.com peut le mettre en miroir. Alternative possible : Jenkins vs GitHub Actions (comparaison « auto-hébergé vs SaaS » plus contrastée, mais plus long à monter).
-- **À trancher par :** P2, au lancement.
+- **Statut :** ACTÉE (15/12, cadrage)
+- **Décision :** **GitHub Actions** vs **GitLab CI**.
+- **Raison :** même logique (pipeline déclaratif en YAML), donc comparaison directe sur le même service ; le dépôt est sur GitHub, et GitLab.com peut le mettre en miroir.
+- **Alternatives écartées :** Jenkins vs GitHub Actions (contraste auto-hébergé / SaaS plus fort, mais trop long à monter en 5 jours).
+- **Responsable :** P2 (Ethan).
 
 ## D-003 — Les 2 solutions techniques comparées
-- **Statut :** PROPOSÉE
-- **Proposition :** serveurs d'autorisation **Keycloak** (auto-hébergé, open source) vs **Auth0** (SaaS).
+- **Statut :** ACTÉE (15/12, cadrage)
+- **Décision :** serveurs d'autorisation **Keycloak** (auto-hébergé, open source) vs **Auth0** (SaaS).
 - **Raison :** la sécurité est l'exigence n° 1 du contexte ; la comparaison auto-hébergé / SaaS est riche (coûts, souveraineté, RGPD, exploitation) ; et c'est directement réutilisable pour le PoC individuel (authentification et autorisation demandées).
-- **À trancher par :** P4, au lancement.
+- **Alternatives écartées :** RabbitMQ vs Kafka, Minikube vs Kind, Spring Boot vs Quarkus.
+- **Responsable :** P4 (Aurore).
 
 ## D-004 — Orchestrateur pour les démos
-- **Statut :** PROPOSÉE
-- **Proposition :** **Kubernetes** en local avec **Minikube** (ou Kind si les machines sont limitées). Ce n'est pas une comparaison notée, juste la plateforme commune.
+- **Statut :** ACTÉE (15/12, cadrage)
+- **Décision :** **Kubernetes** en local avec **Minikube**. Ce n'est pas une comparaison notée, juste la plateforme commune.
 - **Raison :** le schéma de l'environnement managé porte sur Kubernetes ; l'oral individuel exige un orchestrateur.
-- **À trancher par :** P3, au lancement.
+- **Responsable :** P3 (Clément).
 
 ## D-005 — Style d'architecture cible
-- **Statut :** PROPOSÉE
-- **Proposition :** services découpés par domaine métier, API Gateway, **broker de messages** pour les événements métier (article publié, prix modifié, commande payée…), une base de données par service, stockage objet pour les photos, prestataire de paiement externe.
+- **Statut :** ACTÉE (15/12, cadrage)
+- **Décision :** services découpés par domaine métier, API Gateway, **broker de messages** pour les événements métier (article publié, prix modifié, commande payée…), une base de données par service, stockage objet pour les photos, prestataire de paiement externe.
 - **Raison :** évolutivité exigée, événements consommés par plusieurs composants (notifications, fraude, recommandations, publicité), sécurité des paiements déléguée.
-- **À trancher par :** P3 avec tout le groupe, au lancement.
+- **Responsable :** P3 (Clément), validé par tout le groupe. Liste des composants : `docs/CONVENTIONS.md` § 1.
 
 ## D-006 — Attributs qualité retenus
-- **Statut :** PROPOSÉE
-- **Proposition :** Sécurité · Fiabilité/Disponibilité · Maintenabilité/Évolutivité · Performance (efficacité) · Utilisabilité (accessibilité et internationalisation). Classification ISO 25010.
-- **À trancher par :** P1 avec tout le groupe, au lancement.
+- **Statut :** ACTÉE (15/12, cadrage)
+- **Décision :** 5 attributs : Sécurité · Fiabilité/Disponibilité · Maintenabilité/Évolutivité · Performance (efficacité) · Utilisabilité (accessibilité et internationalisation). Classification ISO 25010.
+- **Responsable :** P1 (Soufian), validé par tout le groupe.
 
 ## D-007 — Outils collaboratifs du groupe
-- **Statut :** PROPOSÉE
-- **Proposition :** GitHub (dépôt, PR, Issues, Projects), Claude Code (1 agent par membre, cadré par `CLAUDE.md`), Teams ou Discord pour la communication, draw.io pour les schémas, PowerPoint pour le support final.
-- **À trancher par :** tous.
+- **Statut :** ACTÉE (15/12, cadrage)
+- **Décision :**
+  - **GitHub** : dépôt, PR, Issues ;
+  - **Discord** : communication du groupe ;
+  - **Claude Code** : 1 agent par membre, cadré par `CLAUDE.md` ;
+  - **Artefacts Claude** pour les **schémas** et le **support de présentation** (type Slides), exportés en PNG/SVG et en PPTX/PDF dans le dépôt.
+- **Raison :** tout le groupe travaille déjà avec Claude ; les artefacts sont partageables par lien, modifiables par chacun et exportables.
+- **Responsable :** tous.
 
 ---
 

@@ -31,7 +31,7 @@ Ensuite, travail en parallèle (chacun avec son agent).
 |---|---|---|---|---|---|---|
 | P1 Processus et qualité (Soufian) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | |
 | P2 CI/CD et tests (Ethan) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| P3 Architecture et orchestration (Clément) | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| P3 Architecture et orchestration (Clément) | 🟡 | ⬜ | ⬜ | ⬜ | ⬜ | Liste des composants : PR `p3/composants` (D-008) |
 | P4 Sécurité (Aurore) | ✅ | 🟡 | ⬜ | ⬜ | ⬜ | Keycloak local testé (scénario 200/401/403/201 OK), politique, comparaison, schémas et slides rédigés. Auth0 configuré (tenant EU) et testé : mêmes résultats que Keycloak. Reste : test sur le cluster de P3, vidéo de secours |
 
 ## Dépendances à surveiller

@@ -73,6 +73,8 @@ docker create --name keycloak --network "$NET" -p 8081:8080 \
   "$KEYCLOAK_IMAGE" start-dev --import-realm --hostname=http://keycloak:8080 >/dev/null
 REALM_TMP="$(mktemp -d)"
 cp "$REALM_FILE" "$REALM_TMP/realm-collector.json"
+# mktemp crée un dossier en 700 ; docker cp le reproduit (propriétaire root) : Keycloak (UID 1000) ne pourrait pas le lire.
+chmod 755 "$REALM_TMP"
 chmod 644 "$REALM_TMP/realm-collector.json"
 docker cp "$REALM_TMP/." keycloak:/opt/keycloak/data/import
 docker start keycloak >/dev/null

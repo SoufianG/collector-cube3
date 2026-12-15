@@ -106,6 +106,27 @@ KC_URL=http://localhost:18081 ANNONCES_URL=http://localhost:18080 demos/securite
 Résultat obtenu le 15/12 (Minikube 1.39.0, Kubernetes 1.37.0) : 200, 401 « jeton Bearer manquant »,
 403 « rôle vendeur requis », 201 ; `iss` du jeton = `http://auth.collector.local/realms/collector`.
 
+## Limite connue, assumée : 2 réplicas, 2 catalogues
+
+Le Service Annonces de démo garde ses annonces **en mémoire** (`app/annonces/src/store.js`). Chaque Pod a
+donc son propre catalogue, et le Service `annonces` envoie chaque requête à l'un ou l'autre :
+
+```bash
+for i in 1 2 3 4 5 6; do curl -s http://annonces.collector.local/api/annonces | jq length; done
+# exemple obtenu le 15/12 après une publication de bob : 3 5 3 3 3 3
+```
+
+C'est l'occasion de montrer la règle : **un service répliqué doit être sans état**. Kubernetes peut
+multiplier, déplacer ou recréer un Pod à tout moment (mise à l'échelle, auto-réparation, mise à jour
+progressive) ; tout ce qu'il garde en mémoire est alors perdu ou incohérent. Dans l'architecture cible,
+chaque service physique confie ses données à **sa propre base** (D-005, D-008) et ses Pods restent
+interchangeables. On garde volontairement 2 réplicas en démo : la répartition de charge et
+l'auto-réparation sans coupure restent visibles, et l'écart sert d'argument.
+
+À dire si le jury remarque une annonce qui « disparaît » : « c'est attendu sur ce prototype en mémoire ;
+c'est exactement pourquoi le Service Annonces réel a sa base de données, et pourquoi on ne met jamais
+d'état dans un Pod ».
+
 ## Tout arrêter et nettoyer
 
 ```bash

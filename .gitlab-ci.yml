@@ -1,0 +1,201 @@
+# Pipeline CI/CD du Service Annonces — GitLab CI (miroir du dépôt GitHub sur GitLab.com).
+# Mêmes étapes, mêmes noms et mêmes outils que .github/workflows/ci.yml (contrat C4) :
+# lint → test-unit → sast (+ dependency-scan) → build → scan-image → test-integration → deploy-dev
+
+stages:
+  - lint
+  - test-unit
+  - sast
+  - build
+  - scan-image
+  - test-integration
+  - deploy-dev
+
+variables:
+  APP_DIR: app/annonces
+  NODE_IMAGE: node:24-alpine
+  DOCKER_IMAGE: docker:29
+  SEMGREP_IMAGE: semgrep/semgrep:1.189.0
+  TRIVY_IMAGE: aquasec/trivy:0.77.0
+  KUBECONFORM_VERSION: v0.8.0
+  TAG: $CI_COMMIT_SHORT_SHA
+
+# Pipelines de merge request, ou de branche s'il n'y a pas de MR ouverte (pas de doublon).
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  interruptible: true # un nouveau push annule le pipeline précédent
+
+# --- Modèles ---------------------------------------------------------------
+
+.node:
+  image: $NODE_IMAGE
+  before_script:
+    - cd "$APP_DIR"
+    - npm ci --cache .npm --prefer-offline
+  cache:
+    key:
+      files: [app/annonces/package-lock.json]
+    paths: [app/annonces/.npm/]
+
+# Docker-in-Docker avec TLS : nécessaire pour construire et lancer des conteneurs
+# sur les runners partagés de GitLab.com (pas de démon Docker directement accessible).
+.docker:
+  image: $DOCKER_IMAGE
+  services:
+    - name: docker:29-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2376
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "/certs/client"
+
+# --- 1. Qualité du code ----------------------------------------------------
+
+lint:
+  stage: lint
+  extends: .node
+  script:
+    - npm run lint
+
+# --- 2. Tests unitaires + couverture --------------------------------------
+
+test-unit:
+  stage: test-unit
+  extends: .node
+  script:
+    - npm run test:unit:ci
+  # Taux de couverture affiché dans le pipeline et la MR.
+  coverage: '/all files\s*\|\s*(\d+(?:\.\d+)?)/'
+  artifacts:
+    when: always
+    reports:
+      junit: app/annonces/reports/junit-unit.xml # onglet « Tests » natif dans le pipeline et la MR
+    expire_in: 1 week
+
+# --- 3. Sécurité du code et des dépendances --------------------------------
+
+sast:
+  stage: sast
+  image: $SEMGREP_IMAGE
+  needs: [test-unit]
+  script:
+    - semgrep scan --config p/javascript --config p/nodejs
+      --metrics off --error --gitlab-sast --output gl-sast-report.json "$APP_DIR/src"
+  artifacts:
+    when: always
+    reports:
+      sast: gl-sast-report.json
+    expire_in: 1 week
+
+dependency-scan:
+  stage: sast
+  image: $NODE_IMAGE
+  needs: [test-unit]
+  script:
+    - cd "$APP_DIR"
+    - npm audit --omit=dev --audit-level=high
+
+# --- 4. Construction de l'image --------------------------------------------
+
+build:
+  stage: build
+  extends: .docker
+  needs: [sast, dependency-scan]
+  script:
+    - docker build
+      --label org.opencontainers.image.source="$CI_PROJECT_URL"
+      --label org.opencontainers.image.revision="$CI_COMMIT_SHA"
+      -t "collector-annonces:$TAG" "$APP_DIR"
+    - docker save -o image.tar "collector-annonces:$TAG"
+    - docker image ls collector-annonces
+  artifacts:
+    paths: [image.tar]
+    expire_in: 1 day
+
+# --- 5. Scan de vulnérabilités de l'image ----------------------------------
+
+scan-image:
+  stage: scan-image
+  image:
+    name: $TRIVY_IMAGE
+    entrypoint: [""]
+  needs: [build]
+  variables:
+    GIT_STRATEGY: none # seule l'archive de l'image est nécessaire
+  script:
+    # Rapport complet HIGH et CRITICAL (non bloquant), conservé en artefact
+    - trivy image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed
+      --format json --output trivy-report.json
+    # Porte de qualité : bloque sur une CVE CRITICAL qui a un correctif
+    - trivy image --input image.tar --severity CRITICAL --ignore-unfixed --exit-code 1
+  artifacts:
+    when: always
+    paths: [trivy-report.json]
+    expire_in: 1 week
+
+# --- 6. Tests d'intégration ------------------------------------------------
+
+test-integration:
+  stage: test-integration
+  extends: .docker
+  needs: [build, scan-image]
+  before_script:
+    - apk add --no-cache nodejs npm curl
+  script:
+    - docker load -i image.tar
+    - docker build -t mock-oidc "$APP_DIR/test/mock-oidc"
+    - docker network create ci
+    - docker run -d --name mock-oidc --network ci -p 9000:9000 -e ISSUER=http://mock-oidc:9000 mock-oidc
+    - docker run -d --name annonces --network ci -p 8080:8080
+      -e OIDC_ISSUER_URL=http://mock-oidc:9000 -e OIDC_AUDIENCE=collector-api
+      "collector-annonces:$TAG"
+    # Les conteneurs tournent dans le service dind : on les joint via l'hôte « docker ».
+    - for i in $(seq 1 30); do curl -fsS http://docker:8080/health && break; sleep 1; done
+    - cd "$APP_DIR"
+    - BASE_URL=http://docker:8080 OIDC_MOCK_URL=http://docker:9000 npm run test:integration
+  after_script:
+    - docker logs annonces || true
+  artifacts:
+    when: always
+    reports:
+      junit: app/annonces/reports/junit-integration.xml
+    expire_in: 1 week
+
+# --- 7. Déploiement --------------------------------------------------------
+# Sur les runners partagés de GitLab.com, un cluster Kind dans Docker-in-Docker est fragile
+# (réseau imbriqué). On valide donc les manifestes avec kubeconform, et l'image est publiée
+# dans le registre intégré de GitLab sur la branche par défaut. Le déploiement réel vers
+# le cluster de démo (P3) se ferait avec l'agent GitLab pour Kubernetes.
+
+deploy-dev:
+  stage: deploy-dev
+  extends: .docker
+  needs: [build, test-integration]
+  environment:
+    name: dev
+  script:
+    - wget -qO- "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz"
+      | tar xz -C /usr/local/bin kubeconform
+    - sed "s#__IMAGE__#$CI_REGISTRY_IMAGE/collector-annonces:$TAG#" "$APP_DIR/k8s/ci-deploy.yaml" > deploy.yaml
+    - kubeconform -strict -summary deploy.yaml
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ]; then
+        docker load -i image.tar
+        echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+        docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
+        docker tag "collector-annonces:$TAG" "$CI_REGISTRY_IMAGE/collector-annonces:latest"
+        docker push "$CI_REGISTRY_IMAGE/collector-annonces:$TAG"
+        docker push "$CI_REGISTRY_IMAGE/collector-annonces:latest"
+      else
+        echo "Branche hors $CI_DEFAULT_BRANCH : manifestes validés, image non publiée."
+      fi
+  artifacts:
+    paths: [deploy.yaml]
+    expire_in: 1 week

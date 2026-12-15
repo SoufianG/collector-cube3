@@ -1,0 +1,258 @@
+# Pipeline CI/CD du Service Annonces — GitHub Actions.
+# Mêmes étapes, mêmes noms et mêmes outils que .gitlab-ci.yml (contrat C4), pour une comparaison honnête :
+# lint → test-unit → sast (+ dependency-scan) → build → scan-image → test-integration → deploy-dev
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Un seul pipeline par branche : un nouveau push annule le précédent.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Moindre privilège : lecture seule par défaut, chaque job élargit si besoin.
+permissions:
+  contents: read
+
+env:
+  APP_DIR: app/annonces
+  NODE_VERSION: "24"
+  SEMGREP_IMAGE: semgrep/semgrep:1.189.0
+  TRIVY_IMAGE: aquasec/trivy:0.77.0
+  KUBECONFORM_VERSION: v0.8.0
+
+jobs:
+  # 1. Qualité du code
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/annonces
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/annonces/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+
+  # 2. Tests unitaires + couverture (seuils : 80 % des lignes, 70 % des branches)
+  test-unit:
+    name: test-unit
+    needs: lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/annonces
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: app/annonces/package-lock.json
+      - run: npm ci
+      - name: Tests unitaires et couverture
+        run: npm run test:unit:ci | tee test-output.txt
+      - name: Résumé dans l'onglet du job
+        if: always()
+        run: |
+          {
+            echo "### Tests unitaires"
+            echo '```'
+            grep -E "ℹ (tests|pass|fail)|all files|file +\|" test-output.txt || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: junit-unit
+          path: app/annonces/reports/junit-unit.xml
+
+  # 3a. Analyse statique de sécurité du code (SAST)
+  sast:
+    name: sast
+    needs: test-unit
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write # publication du rapport SARIF dans l'onglet Security
+    steps:
+      - uses: actions/checkout@v7
+      - name: Semgrep (règles JavaScript et Node.js)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "$SEMGREP_IMAGE" \
+            semgrep scan --config p/javascript --config p/nodejs \
+            --metrics off --error --sarif --output semgrep.sarif "$APP_DIR/src"
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: semgrep.sarif
+          category: semgrep
+
+  # 3b. Analyse des dépendances (SCA) — même étape du pipeline que le SAST
+  dependency-scan:
+    name: dependency-scan
+    needs: test-unit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/annonces
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: npm audit (bloquant à partir de la sévérité haute)
+        run: npm audit --omit=dev --audit-level=high
+
+  # 4. Construction de l'image Docker, transmise aux étapes suivantes sous forme d'archive
+  build:
+    name: build
+    needs: [sast, dependency-scan]
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: meta
+        run: echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - name: docker build
+        run: |
+          docker build \
+            --label org.opencontainers.image.source="https://github.com/${GITHUB_REPOSITORY}" \
+            --label org.opencontainers.image.revision="${GITHUB_SHA}" \
+            -t "collector-annonces:${{ steps.meta.outputs.tag }}" "$APP_DIR"
+          docker save -o image.tar "collector-annonces:${{ steps.meta.outputs.tag }}"
+          docker image ls collector-annonces
+      - uses: actions/upload-artifact@v7
+        with:
+          name: image
+          path: image.tar
+          retention-days: 1
+
+  # 5. Scan de vulnérabilités de l'image (OS + dépendances embarquées)
+  scan-image:
+    name: scan-image
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - name: Trivy — rapport HIGH et CRITICAL (non bloquant)
+        run: |
+          docker run --rm -v "$PWD:/work" "$TRIVY_IMAGE" image --input /work/image.tar \
+            --severity HIGH,CRITICAL --ignore-unfixed --format sarif --output /work/trivy.sarif
+      - name: Trivy — porte de qualité (bloque sur CRITICAL corrigeable)
+        run: |
+          docker run --rm -v "$PWD:/work" "$TRIVY_IMAGE" image --input /work/image.tar \
+            --severity CRITICAL --ignore-unfixed --exit-code 1
+      - uses: github/codeql-action/upload-sarif@v4
+        if: always()
+        with:
+          sarif_file: trivy.sarif
+          category: trivy
+
+  # 6. Tests d'intégration : l'image réelle démarrée + un faux serveur OIDC
+  test-integration:
+    name: test-integration
+    needs: [build, scan-image]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - name: Démarrer le service et le faux serveur OIDC
+        run: |
+          docker load -i image.tar
+          docker build -t mock-oidc "$APP_DIR/test/mock-oidc"
+          docker network create ci
+          docker run -d --name mock-oidc --network ci -p 9000:9000 -e ISSUER=http://mock-oidc:9000 mock-oidc
+          docker run -d --name annonces --network ci -p 8080:8080 \
+            -e OIDC_ISSUER_URL=http://mock-oidc:9000 -e OIDC_AUDIENCE=collector-api \
+            "collector-annonces:${TAG}"
+          for i in $(seq 1 30); do curl -fsS http://localhost:8080/health && exit 0; sleep 1; done
+          docker logs annonces; exit 1
+      - name: Tests d'intégration
+        working-directory: app/annonces
+        env:
+          BASE_URL: http://localhost:8080
+          OIDC_MOCK_URL: http://localhost:9000
+        run: npm run test:integration
+      - name: Journaux du service en cas d'échec
+        if: failure()
+        run: docker logs annonces
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: junit-integration
+          path: app/annonces/reports/junit-integration.xml
+
+  # 7. Déploiement sur un cluster Kubernetes éphémère (Kind) dans le runner,
+  #    puis publication de l'image dans le registre GHCR (uniquement sur main).
+  deploy-dev:
+    name: deploy-dev
+    needs: [build, test-integration]
+    runs-on: ubuntu-latest
+    environment: dev
+    permissions:
+      contents: read
+      packages: write # push vers ghcr.io avec le GITHUB_TOKEN, sans secret à gérer
+    env:
+      TAG: ${{ needs.build.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: image
+      - run: docker load -i image.tar
+      - name: Créer un cluster Kind éphémère
+        uses: helm/kind-action@v1.15.2
+        with:
+          cluster_name: collector
+      - name: Déployer et vérifier le rollout
+        run: |
+          kind load image-archive image.tar --name collector
+          sed "s#__IMAGE__#collector-annonces:${TAG}#" "$APP_DIR/k8s/ci-deploy.yaml" > deploy.yaml
+          kubectl apply -f deploy.yaml
+          kubectl -n collector-dev rollout status deployment/annonces --timeout=120s
+          kubectl -n collector-dev get pods -o wide
+      - name: Test de fumée à travers le Service Kubernetes
+        run: |
+          kubectl -n collector-dev port-forward svc/annonces 8080:80 &
+          for i in $(seq 1 20); do curl -fsS http://localhost:8080/health && break; sleep 1; done
+          curl -fsS http://localhost:8080/api/annonces | head -c 300; echo
+      - name: Publier l'image sur GHCR (main uniquement)
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/collector-annonces"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag "collector-annonces:${TAG}" "${IMAGE}:${TAG}"
+          docker tag "collector-annonces:${TAG}" "${IMAGE}:latest"
+          docker push "${IMAGE}:${TAG}"
+          docker push "${IMAGE}:latest"
+          echo "Image publiée : ${IMAGE}:${TAG}" >> "$GITHUB_STEP_SUMMARY"

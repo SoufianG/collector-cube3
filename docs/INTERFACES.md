@@ -50,13 +50,13 @@ Le service de démo ne doit dépendre que de `OIDC_ISSUER_URL` : on passe de Key
 | Élément | Valeur |
 |---|---|
 | Outil | Minikube (voir D-004) |
-| Namespaces | `collector-dev` (démos applicatives), `collector-security` (Keycloak), `observability` (optionnel) |
+| Namespaces | `collector-dev` (démos applicatives), `collector-security` (Keycloak), `observability` (optionnel) ; `collector-dev` et `collector-security` en Pod Security **restricted** |
 | Ingress | contrôleur NGINX ; hôtes `annonces.collector.local`, `auth.collector.local` |
 | Manifestes | `k8s/base/` (communs) + `k8s/overlays/dev/` (Kustomize) |
-| Démarrage | `k8s/README.md` : une seule suite de commandes pour monter le cluster de zéro |
+| Démarrage | `k8s/README.md` : une seule suite de commandes pour monter le cluster de zéro (Minikube v1.39, Kubernetes 1.37, 3 Go) |
 | Keycloak (fourni par P4) | Kustomize prêt dans `demos/securite/keycloak/` : `kubectl apply -k demos/securite/keycloak` (namespace `collector-security`, Deployment + Service + Ingress `auth.collector.local`). Le Secret `keycloak-secrets` est créé à part depuis `.env` (`kubectl -n collector-security create secret generic keycloak-secrets --from-env-file=demos/securite/keycloak/.env`), jamais versionné. P3 peut le référencer depuis `k8s/overlays/dev/`. |
 
-**Point d'attention pour P3 :** le claim `iss` des jetons vaut `http://auth.collector.local/realms/collector`. Le Service Annonces (dans `collector-dev`) doit joindre Keycloak **sous ce même nom** pour lire les clés, sinon tous les jetons sont refusés (401). Prévoir que `auth.collector.local` soit résolu depuis les pods (ex. `hostAliases` vers l'IP de l'Ingress, ou réécriture DNS dans CoreDNS) et dans `/etc/hosts` du poste de démo.
+**Résolution de `auth.collector.local` dans le cluster (fait par P3, 15/12) :** le claim `iss` des jetons vaut `http://auth.collector.local/realms/collector`, et le Service Annonces lit les clés sous ce même nom. `k8s/overlays/dev` crée un Service `auth-collector-local` vers Keycloak à **IP fixe `10.96.0.80`** (plage statique de Kubernetes, jamais attribuée automatiquement) et ajoute un `hostAliases` `auth.collector.local → 10.96.0.80` dans les Pods d'Annonces. Depuis le poste de démo, ajouter `<minikube ip> annonces.collector.local auth.collector.local` au fichier hosts (`k8s/README.md`). Vérifié : scénario 200 / 401 / 403 / 201 de `demos/securite/demo.sh` dans le cluster.
 
 ## C4 — Pipeline (P2 → P1, P4)
 

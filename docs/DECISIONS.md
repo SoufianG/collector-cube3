@@ -54,6 +54,17 @@
 - **Raison :** tout le groupe travaille déjà avec Claude ; les artefacts sont partageables par lien, modifiables par chacun et exportables.
 - **Responsable :** tous.
 
+## D-008 — Service Annonces : Node.js + Fastify
+- **Statut :** PROPOSÉE (15/12, P2) — à valider par le groupe dans la PR
+- **Décision :** le Service Annonces (contrat C1) est écrit en **Node.js 24 (LTS) avec Fastify** ; vérification des jetons OIDC avec la bibliothèque `jose` ; tests avec le lanceur intégré `node:test` ; image **distroless** non root (UID 65532).
+- **Raison :** service léger et rapide à tester ; image petite, ce qui raccourcit `build`, `scan-image` et les déploiements de P3 ; validation des entrées par schéma JSON intégrée à Fastify ; `jose` découvre les clés publiques (JWKS) à partir de `OIDC_ISSUER_URL` seul, ce qui permet de passer de Keycloak à Auth0 sans toucher au code (C2). Image distroless : ni shell ni gestionnaire de paquets, donc moins de CVE et de surface d'attaque.
+- **Alternatives écartées :** Spring Boot (image et temps de build plus lourds), Python/FastAPI (équivalent, l'équipe a choisi Node.js).
+- **Impacts sur les autres parties :**
+  - P3 : l'image écoute sur `8080`, `GET /health` pour les sondes ; elle tourne en non root (UID 65532), compatible `runAsNonRoot` et `readOnlyRootFilesystem`.
+  - P4 : les rôles sont lus dans `realm_access.roles` (Keycloak) **ou dans tout claim dont le nom finit par `/roles`** ; proposition pour Auth0 : `https://collector.shop/roles`. L'audience attendue est `OIDC_AUDIENCE` (`collector-api`), à ajouter au jeton Keycloak (mapper d'audience).
+  - Tous : outils des étapes du pipeline : ESLint (`lint`), `node:test` (`test-unit`, `test-integration`), Semgrep + npm audit (`sast`), Trivy (`scan-image`), Kind ou kubeconform (`deploy-dev`).
+- **Responsable :** P2 (Ethan).
+
 ---
 
 ## Modèle

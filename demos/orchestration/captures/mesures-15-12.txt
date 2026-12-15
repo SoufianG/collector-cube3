@@ -1,0 +1,42 @@
+Mesures du 15/12 — portable Ubuntu 24.04, 16 cœurs, 15 Go de RAM, Docker 29.10
+Minikube v1.39.0 (Kubernetes 1.37.0, pilote docker, 2 CPU, 3 Go) · Docker Swarm (Docker 29.10, 1 nœud)
+Image : ghcr.io/soufiang/collector-annonces:latest (publiée par le pipeline de P2)
+
+$ demo.sh up            (image déjà présente côté Kubernetes, téléchargée par Swarm)
+Swarm : docker stack deploy -c demos/orchestration/stack.yml collector
+Ignoring unsupported options: security_opt
+Creating network collector_default
+Creating service collector_annonces
+Swarm prêt en 25,2 s (dont le téléchargement de l'image)
+
+$ docker ps (Swarm)
+collector_annonces.2  Up 44 seconds (healthy)
+collector_annonces.1  Up 44 seconds (healthy)
+
+$ demo.sh scale 3
+Kubernetes à 3 en 2.0 s · Swarm à 3 en 3.7 s
+Kubernetes : 3/3 prêts
+Swarm : 3/3 prêts
+
+$ demo.sh heal
+Kubernetes : on supprime pod/annonces-7d55c58f6f-7n5q2
+Kubernetes revenu à 3 prêts en 5.0 s
+Swarm : on tue le conteneur 5c1b21253b30
+Swarm revenu à 3 prêts en 9.9 s
+
+$ demo.sh heal          (2e mesure)
+Kubernetes revenu à 3 prêts en 6.1 s
+Swarm revenu à 3 prêts en 10.0 s
+
+$ demo.sh heal          (3e mesure, rejouée par Clément)
+Kubernetes revenu à 3 prêts en 1.7 s
+Swarm revenu à 3 prêts en 10.0 s
+
+Mémoire (docker stats, crictl stats)
+Conteneur annonces (Swarm)           ~24 Mio chacun
+Nœud Minikube                        1,6 Gio au total, dont :
+  kube-system (control plane, DNS)   479 Mio
+  ingress-nginx                      186 Mio
+  collector-security (Keycloak)      578 Mio
+  collector-dev (2 Pods annonces)     63 Mio
+Swarm : aucun conteneur d'orchestration, le gestionnaire est intégré au démon Docker.

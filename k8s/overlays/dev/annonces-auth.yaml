@@ -1,0 +1,13 @@
+# Dans les Pods d'Annonces, auth.collector.local pointe vers Keycloak (Service à IP fixe, auth-interne.yaml).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: annonces
+  namespace: collector-dev
+spec:
+  template:
+    spec:
+      hostAliases:
+        - ip: "10.96.0.80"
+          hostnames:
+            - auth.collector.local

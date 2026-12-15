@@ -1,0 +1,15 @@
+# Cluster de démo Minikube (contrat C3) : socle P3 + Keycloak de P4.
+#   kubectl apply -k k8s/overlays/dev
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - ../../../demos/securite/keycloak
+  - auth-interne.yaml
+patches:
+  - path: annonces-auth.yaml
+images:
+  # Image construite, scannée et signée par le pipeline de P2 (publish-image, sur main).
+  - name: collector-annonces
+    newName: ghcr.io/soufiang/collector-annonces
+    newTag: latest
